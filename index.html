@@ -1286,11 +1286,12 @@
     });
 
     async function startAirflow() {
-      const context = airflowCanvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
+      const rendererOptions = { antialias: true, alpha: true, powerPreference: 'high-performance' };
+      const context = airflowCanvas.getContext('webgl2', rendererOptions);
       if (!context) return;
       const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.min.js');
       const { clamp, damp } = THREE.MathUtils;
-      const renderer = new THREE.WebGLRenderer({ canvas: airflowCanvas, context });
+      const renderer = new THREE.WebGLRenderer({ canvas: airflowCanvas, context, ...rendererOptions });
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, 1, .08, 48);
       const model = new THREE.Group();
@@ -1303,24 +1304,37 @@
 
       function makeWing() {
         const vertices = [];
-        const chordSteps = 36;
-        const spanSteps = 16;
-        const stepSize = Math.PI * 2 / chordSteps;
+        const chordDivisions = 128;
+        const spanDivisions = 28;
+        const spanLineInterval = 16;
+        const thicknessRatio = .24;
+        const upper = Array.from({ length: chordDivisions + 1 }, (_, index) => {
+          const theta = Math.PI * index / chordDivisions;
+          const x = .5 * (1 - Math.cos(theta));
+          // Symmetric NACA 0024 section with the closed trailing-edge coefficient.
+          const y = 5 * thicknessRatio * (.2969 * Math.sqrt(x) - .1260 * x - .3516 * x ** 2 + .2843 * x ** 3 - .1036 * x ** 4);
+          return [x, y];
+        });
+        const lower = upper.slice(1, -1).reverse().map(([x, y]) => [x, -y]);
+        const profile = upper.concat(lower);
+        const ribs = Array.from({ length: spanDivisions + 1 }, (_, index) => {
+          const section = index / spanDivisions * 2 - 1;
+          const spanSquared = section * section;
+          const taper = 1 - .56 * spanSquared;
+          return profile.map(([x, y]) => [
+            (-1.38 + 2.82 * x) * taper + .6 * spanSquared,
+            2.82 * y * taper + .12 * spanSquared,
+            section * 2.05
+          ]);
+        });
 
-        function wingPoint(section, angle) {
-          const chord = .49 - .48 * Math.cos(angle);
-          const taper = 1 - Math.abs(section) * .56;
-          return [(-1.38 + 2.82 * chord) * taper + .6 * section * section,
-            .53 * Math.sin(angle) * (1 - chord) * taper + .12 * section * section, section * 2.05];
-        }
-
-        for (let row = 0; row <= spanSteps; row++) {
-          const section = row / spanSteps * 2 - 1;
-          for (let point = 0; point < chordSteps; point++) {
-            const angle = point * stepSize;
-            const start = wingPoint(section, angle);
-            vertices.push(...start, ...wingPoint(section, angle + stepSize));
-            if (row < spanSteps && point % 3 === 0) vertices.push(...start, ...wingPoint(section + 2 / spanSteps, angle));
+        for (let row = 0; row < ribs.length; row++) {
+          const rib = ribs[row];
+          const nextRib = ribs[row + 1];
+          for (let point = 0; point < rib.length; point++) {
+            const start = rib[point];
+            vertices.push(...start, ...rib[(point + 1) % rib.length]);
+            if (nextRib && point % spanLineInterval === 0) vertices.push(...start, ...nextRib[point]);
           }
         }
         return vertices;
@@ -1399,6 +1413,7 @@
       const source = new Float32Array(length);
       const wire = new THREE.BufferAttribute(destination.slice(), 3).setUsage(THREE.DynamicDrawUsage);
       const wireGeometry = new THREE.BufferGeometry().setAttribute('position', wire);
+      wireGeometry.setDrawRange(0, outlines[category].length / 3);
       const wireframe = new THREE.LineSegments(wireGeometry, wireMaterial);
       wireframe.frustumCulled = false;
       model.add(wireframe);
@@ -1410,13 +1425,17 @@
         return [x, lane + lift + wake, depth + wake * 2];
       }
 
+      const curve = points => new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
       const flowVertices = [];
       for (let lane = 0; lane < 18; lane++) {
         const depth = (lane % 9 - 4) * .52;
         const height = lane < 9 ? -.47 : .53;
-        for (let point = 0; point < 34; point++) {
-          const x = point * .28 - 4.76;
-          flowVertices.push(...flowPoint(x, height, depth), ...flowPoint(x + .28, height, depth));
+        const anchors = Array.from({ length: 25 }, (_, index) => flowPoint((index - 12) * (4.76 / 12), height, depth));
+        const samples = curve(anchors).getPoints(120);
+        for (let point = 1; point < samples.length; point++) {
+          const start = samples[point - 1];
+          const end = samples[point];
+          flowVertices.push(start.x, start.y, start.z, end.x, end.y, end.z);
         }
       }
       const flowGeometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(flowVertices, 3));
@@ -1429,7 +1448,6 @@
       particleCloud.frustumCulled = false;
       flow.add(particleCloud);
 
-      const curve = points => new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
       const flightPath = curve([[0, .65, 6.7], [3, 1.5, 4.65], [1.8, .55, 2.3], [.15, .17, -.14], [-1.45, -.3, -2.7], [-4.1, 1.1, -4.4], [-1, 1.6, -7.1]]);
       const targetPath = curve([[0, 0, 0], [0, 0, 0], [-.24, -.08, -.58], [-.58, .08, -2], [-1.87, .16, -3.81], [0, .3, 0], [0, 0, 0]]);
       const gaze = new THREE.Vector3();
@@ -1459,6 +1477,7 @@
         $('#scene-model').textContent = modelNames[category];
         source.set(wire.array);
         destination = targets[category];
+        wireGeometry.setDrawRange(0, wire.count);
         morphStart = performance.now();
         wakeAirflow();
       }
@@ -1516,7 +1535,10 @@
           const ease = amount * amount * (3 - 2 * amount);
           for (let value = 0; value < length; value++) wire.array[value] = source[value] + (destination[value] - source[value]) * ease;
           wire.needsUpdate = true;
-          if (amount === 1) morphStart = 0;
+          if (amount === 1) {
+            wireGeometry.setDrawRange(0, outlines[category].length / 3);
+            morphStart = 0;
+          }
         }
 
         if (moving) flowTravel += delta * (.075 + progress * .28);
@@ -1601,15 +1623,22 @@
       });
 
       function resizeAirflow() {
-        const width = document.documentElement.clientWidth;
-        const height = window.innerHeight;
+        const width = airflowCanvas.clientWidth;
+        const height = airflowCanvas.clientHeight;
+        if (!width || !height) return;
         camera.aspect = width / height;
         camera.fov = camera.aspect < .8 ? 56 : 42;
         camera.updateProjectionMatrix();
         model.scale.setScalar(Math.min(1.18, .88 + camera.aspect * .16));
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.4, Math.sqrt(1050000 / (width * height))));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height, false);
         fitFlightWindow();
+      }
+
+      function watchPixelRatio() {
+        const resolution = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+        resolution.addEventListener('change', watchPixelRatio, { once: true });
+        resizeAirflow();
       }
 
       airflowCanvas.hidden = false;
@@ -1639,7 +1668,7 @@
       new MutationObserver(wakeAirflow).observe(themeRoot, { attributeFilter: ['data-theme'] });
       window.addEventListener('resize', resizeAirflow);
       configureFlight();
-      resizeAirflow();
+      watchPixelRatio();
     }
   </script>
 </body>
