@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mechanical &amp; Aeronautical Engineering student at the University of Pretoria. Portfolio in aerodynamics, CAD modeling, propulsion, and structural systems.">
+  <meta name="theme-color" content="#f3f1ec">
+  <title>DIVAD-CODE &mdash; Mechanical &amp; Aeronautical Engineering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Bebas+Neue&amp;family=Inter:wght@400;600;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3f1ec;
+      --surface: #faf9f6;
+      --ink: #171c1f;
+      --muted: #595c5c;
+      --line: #dad8d1;
+      --dark: #101820;
+      --orange: #ff7044;
+      --rust: #963418;
+      --blue: #a5e2e9;
+      --mode-duration: 920ms;
+      --display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+      --body: Inter, system-ui, sans-serif;
+      --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      --radius: 24px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1rem/1.55 var(--body); }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    img, canvas { display: block; width: 100%; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #1971b2; outline-offset: 4px; }
+    ::selection { color: var(--ink); background: var(--orange); }
+    .wrap { width: min(100% - clamp(28px, 6vw, 100px), 1440px); margin-inline: auto; }
+    .mono { font: 600 .72rem/1.35 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .icon { display: block; width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .skip { position: absolute; top: 10px; left: 10px; z-index: 10; transform: translateY(-150%); background: var(--surface); padding: 10px 16px; border-radius: 8px; }
+    .skip:focus { transform: none; }
+    .dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+
+    .footer-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; font-size: .82rem; font-weight: 800; letter-spacing: .115em; white-space: nowrap; }
+    .brand-mark { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 6px; background: var(--orange); }
+    .brand-mark .icon { width: 17px; height: 17px; stroke-width: 1.8; }
+
+    .showcase { --showcase-gutter: clamp(16px, 2.3vw, 36px); margin-top: clamp(14px, 2.5vw, 40px); overflow: clip; border: 1px solid #201f1d; border-radius: var(--radius); background: #111; }
+    .hero { position: relative; isolation: isolate; container-type: inline-size; display: flex; min-height: clamp(470px, 39vw, 590px); flex-direction: column; padding: var(--showcase-gutter); background: #172126; color: #fffdfa; }
+    .hero-visual, .hero-image { position: absolute; inset: 0; }
+    .hero-visual { z-index: -1; }
+    .hero-image {
+      background-image: var(--grade), var(--photo), var(--backdrop);
+      background-position: center;
+      background-size: cover;
+    }
+    /* REPLACE IMAGE HERE - both file URLs resolve relative to this page. */
+    .hero-image.night {
+      --photo: url("assets/hero-night.png");
+      --grade: linear-gradient(0deg, #080c10f2, #080c1066 38%, #080c1022 66%, #080c1077);
+      --backdrop: linear-gradient(133deg, transparent 54%, #a3c5ce54 54.2%, transparent 54.5%, transparent 56%, #5377894d 56.2%, #0b141cf0 68%, transparent 68.3%), repeating-linear-gradient(121deg, transparent 0 24px, #8eb6c730 24px 25px), linear-gradient(125deg, #0c161c 16%, #213b47 46%, #78959d 68%, #15262e 91%);
+    }
+    .hero-image.day {
+      --photo: url("assets/hero-day.png");
+      --grade: linear-gradient(0deg, #14171afa, #14171a63 42%, #14171a22 72%, #14171a73);
+      --backdrop: linear-gradient(133deg, transparent 53%, #f2eee2 53.2%, #cbc3ac5e 53.5% 57%, #d8ceba5c 57.2%, #786f5dcc 68%, transparent 68.3%), repeating-linear-gradient(121deg, transparent 0 24px, #fff9eb59 24px 25px), linear-gradient(125deg, #486978 5%, #8eacb7 45%, #f4e2c5 73%, #82939b 100%);
+      opacity: 0;
+      transition: opacity var(--mode-duration) ease;
+    }
+    .hero[data-mode="day"] .hero-image.day { opacity: 1; }
+    .hero-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .hero-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px; border: 1px solid #ffffff45; border-radius: 999px; background: #10181c80; backdrop-filter: blur(16px); }
+    .hero-nav a { display: grid; min-height: 44px; place-items: center; padding: 0 clamp(9px, 1.4vw, 20px); border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
+    .hero-nav a:first-child { background: #fffdfa; color: var(--ink); }
+    .hero-nav a:hover, .hero-cta:hover { background: var(--orange); color: var(--ink); }
+    .hero-cta { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 52px; padding: 0 15px; border: 1px solid #ffffff80; border-radius: 999px; background: #fffdfa; color: var(--ink); font-size: .8rem; font-weight: 800; transition: background .2s; }
+    .hero-cta .icon { width: 15px; height: 15px; }
+    .hero :focus-visible, .contact :focus-visible { outline-color: var(--orange); }
+    .hero-main { margin-top: clamp(27px, 3vw, 49px); }
+    .hero-main, .hero-caption { transition: opacity .3s ease, translate .38s ease; }
+    .hero.is-switching .hero-main { opacity: 0; translate: 0 10px; }
+    .hero.is-switching .hero-caption { opacity: .2; translate: 0 5px; }
+    .hero-title { width: max-content; font: 400 min(23cqw, 310px)/.82 'Bebas Neue', 'Arial Narrow', Impact, sans-serif; letter-spacing: -.018em; text-shadow: 0 4px 32px #0a111650; transform-origin: left center; }
+    .hero-bottom { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: clamp(28px, 4vw, 60px); }
+    .hero-caption { display: grid; gap: 10px; max-width: 645px; }
+    .profile-badge { display: inline-flex; justify-self: start; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #ffffff45; border-radius: 999px; background: #14191da6; }
+    .hero-caption p { font-size: clamp(.88rem, 1.32vw, 1.12rem); line-height: 1.45; }
+    .hero-caption .availability { color: #edf0f0; font-size: clamp(.76rem, 1.1vw, .93rem); }
+    .hero-controls { display: grid; flex: none; justify-items: center; gap: 6px; }
+    .mode-toggle { display: grid; place-items: center; width: 49px; height: 49px; padding: 0; border: 1px solid #ffffff70; border-radius: 50%; background: #121a21ba; color: #fff; backdrop-filter: blur(14px); transition: background .2s, color .2s; }
+    .mode-toggle:hover, .hero[data-mode="day"] .mode-toggle { background: #fffdfa; color: var(--ink); }
+    .mode-toggle .sun, .hero[data-mode="day"] .mode-toggle .moon { display: none; }
+    .hero[data-mode="day"] .mode-toggle .sun { display: block; }
+    .mode-label { font-size: .61rem; }
+    .mode-progress { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: #ffffff38; opacity: 0; pointer-events: none; transition: opacity .18s; }
+    .mode-progress.is-visible { opacity: 1; transition: none; }
+    .mode-percent { position: absolute; right: var(--showcase-gutter); bottom: 8px; min-width: 4ch; text-align: right; }
+    .mode-progress-fill { height: 100%; background: var(--orange); transform: scaleX(0); transform-origin: left; }
+
+    .dashboard { display: grid; grid-template-columns: .84fr 1.16fr; }
+    .dashboard:focus-visible { outline-offset: -4px; }
+    .schematic, .telemetry { min-width: 0; padding: clamp(16px, 2.2vw, 32px) var(--showcase-gutter); }
+    .schematic { display: flex; min-height: 270px; flex-direction: column; background: #111111; color: #f6fafa; }
+    .schematic-top, .schematic-caption, .telemetry-bottom { display: flex; align-items: center; justify-content: space-between; gap: 9px; }
+    .schematic-top { margin-bottom: 10px; }
+    .schematic-top h2 { display: flex; align-items: center; gap: 8px; }
+    .schematic-top h2 .icon { width: 17px; height: 17px; color: var(--blue); }
+    .schematic-stage {
+      position: relative;
+      flex: 1;
+      min-height: 165px;
+      overflow: hidden;
+      border: 1px solid #6ea3a670;
+      background-image: linear-gradient(#84d9e41c 1px, transparent 1px), linear-gradient(90deg, #84d9e41c 1px, transparent 1px), radial-gradient(ellipse at center, #152427, #11191b);
+      background-size: 18px 18px, 18px 18px, cover;
+      background-position: center;
+    }
+    .schematic-stage::after { position: absolute; inset: 5px; border: 1px solid #82d8e338; content: ''; pointer-events: none; }
+    .schematic-stage canvas, .schematic-image { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .schematic-image { padding: 8px; object-fit: contain; }
+    .schematic-caption { margin-top: 9px; color: var(--blue); }
+    .schematic-caption span:last-child { text-align: right; }
+    .telemetry { display: flex; flex-direction: column; background: #F5F5F5; }
+    .telemetry .eyebrow { margin-bottom: 15px; }
+    .eyebrow { display: flex; align-items: center; gap: 8px; color: var(--rust); }
+    .metrics { display: grid; grid-template-columns: 1fr 1.1fr 1.1fr; margin-bottom: 17px; }
+    .metric { min-width: 0; padding-inline: clamp(7px, 1.35vw, 22px); border-left: 1px solid var(--line); }
+    .metric:first-child { padding-left: 0; border-left: 0; }
+    .metric:last-child { padding-right: 0; }
+    .metric dt { display: grid; gap: 9px; color: var(--muted); letter-spacing: .015em; }
+    .metric dt .icon { width: 18px; height: 18px; color: var(--ink); }
+    .metric-value { position: relative; display: flex; min-height: 1em; align-items: baseline; gap: .11em; overflow: hidden; font: 400 clamp(2rem, 4.5vw, 4.7rem)/.98 'Bebas Neue', var(--display); font-variant-numeric: tabular-nums; }
+    .metric-value > span { display: inline-block; }
+    .metric-value .rolling-out { position: absolute; top: 0; left: 0; }
+    .metric-unit { font-size: .37em; }
+    .metric-detail { display: block; margin-top: 4px; color: var(--muted); font-size: .73rem; line-height: 1.35; }
+    .telemetry-bottom { margin-top: auto; padding-top: 13px; border-top: 1px solid var(--line); }
+    .slide-navigation, .slide-controls { display: flex; align-items: center; gap: 6px; }
+    .slide-position { margin-left: 5px; color: var(--muted); white-space: nowrap; }
+    .active-summary { display: flex; min-width: 0; align-items: center; justify-content: end; gap: 10px; }
+    .active-summary h2 { max-width: 27ch; font: 700 clamp(1.25rem, 2.4vw, 2rem)/.94 var(--display); text-align: right; text-wrap: balance; }
+    .project-preview { flex: none; width: clamp(42px, 4.5vw, 65px); aspect-ratio: 1; border: 1px solid #14232933; border-radius: 50%; }
+    .round-button { display: grid; flex: none; width: 44px; height: 44px; place-items: center; padding: 0; border: 1px solid #bcbcb8; border-radius: 50%; background: transparent; transition: background .2s, border-color .2s, color .2s; }
+    .round-button:hover, .round-button.next { border-color: var(--ink); background: var(--ink); color: white; }
+    .round-button.next:hover { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+
+    .section { margin-top: clamp(60px, 8vw, 116px); scroll-margin-top: 24px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 17px 26px; margin-bottom: 22px; }
+    .section-heading h2, .lab h2, .contact h2 { margin-top: 5px; font: 800 clamp(3rem, 7vw, 6.7rem)/.88 var(--display); letter-spacing: -.018em; text-transform: uppercase; }
+    .filters { display: flex; flex-wrap: wrap; gap: 5px; }
+    .filter { min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 100px; background: transparent; font-size: .8rem; font-weight: 600; transition: background .2s, color .2s, border-color .2s; }
+    .filter:hover { border-color: var(--ink); }
+    .filter[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: white; }
+    .projects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .project-card { min-width: 0; }
+    .project-link { display: flex; height: 100%; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+
+    .artwork-cfd {
+      --project-art: url("assets/project-1.png");
+      --project-gradient: radial-gradient(ellipse at 63% 60%, #53a5bb80, transparent 52%), repeating-linear-gradient(149deg, #d2faff23 0 1px, transparent 1px 23px), linear-gradient(135deg, #102331, #4c8293);
+    }
+    .artwork-structures {
+      --project-art: url("assets/project-2.png");
+      --project-gradient: repeating-linear-gradient(43deg, transparent 0 27px, #fff1c648 28px 29px), repeating-linear-gradient(137deg, transparent 0 31px, #fff1c638 32px 33px), linear-gradient(135deg, #352b26, #98785f);
+    }
+    .artwork-propulsion {
+      --project-art: url("assets/project-3.png");
+      --project-gradient: repeating-radial-gradient(circle at 69% 47%, #befcf144 0 1px, transparent 1px 14px), radial-gradient(ellipse at 68% 50%, #487a77, #102522 65%);
+    }
+    .project-photo, .media-photo { position: relative; display: block; overflow: hidden; background: #273540; }
+    .project-photo { aspect-ratio: 1.65; }
+    .project-photo::before, .media-photo::before { position: absolute; inset: 0; background-image: var(--project-art), var(--project-gradient); background-position: center; background-size: cover; content: ''; transition: transform .55s ease; }
+    .project-preview { background-image: var(--project-art), var(--project-gradient); background-position: center; background-size: cover; }
+    .project-link:hover .project-photo::before, .media-card:hover .media-photo::before { transform: scale(1.045); }
+    .project-photo .project-tag { position: absolute; top: 12px; left: 12px; padding: 6px 8px; border: 1px solid #ffffff4d; border-radius: 4px; background: #121a22e0; color: #fff; }
+    .project-copy { display: grid; flex: 1; grid-template-columns: 1fr auto; align-items: start; gap: 6px 8px; padding: 15px 16px 18px; }
+    .project-copy h3, .media-copy h3 { font: 700 clamp(1.65rem, 2.75vw, 2.6rem)/.98 var(--display); }
+    .project-copy p { grid-area: 2 / 1 / 3 / -1; color: var(--muted); font-size: .84rem; }
+    .project-copy .icon { width: 17px; height: 17px; margin-top: 4px; transition: transform .2s; }
+    .project-link:hover .icon { transform: translate(2px, -2px); }
+
+    .lab { display: grid; grid-template-columns: .72fr 1.28fr; gap: clamp(24px, 6vw, 90px); align-items: start; padding: clamp(20px, 4vw, 60px); border: 1px solid var(--line); border-radius: var(--radius); background: #eae8e1; }
+    .lab h2 { font-size: clamp(3rem, 6vw, 5.9rem); }
+    .lab-intro > p:last-child { max-width: 36ch; margin-top: 15px; color: var(--muted); }
+    .lab-list { display: grid; margin: 0; padding: 0; list-style: none; }
+    .lab-item { display: grid; gap: 9px; padding: 17px 0; border-top: 1px solid #cbc9c0; }
+    .lab-item:last-child { padding-bottom: 0; }
+    .lab-item-top, .lab-item-bottom { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .lab-item h3 { font: 700 1.65rem/1 var(--display); }
+    .lab-item p { color: var(--muted); font-size: .82rem; }
+    .lab-status { color: var(--rust); text-align: right; }
+    .lab progress { width: 100%; height: 5px; overflow: hidden; border: 0; border-radius: 100px; appearance: none; background: #d5d3c9; color: #ad4425; }
+    .lab progress::-webkit-progress-bar { background: #d5d3c9; }
+    .lab progress::-webkit-progress-value { border-radius: 100px; background: #ad4425; }
+    .lab progress::-moz-progress-bar { border-radius: 100px; background: #ad4425; }
+
+    .media-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+    .media-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
+    .media-photo { height: clamp(145px, 16vw, 260px); }
+    .media-photo::after { position: absolute; inset: 0; content: ''; background: linear-gradient(0deg, #10182086, transparent 70%); }
+    .play-icon { position: absolute; z-index: 1; bottom: 12px; left: 12px; display: grid; width: 46px; height: 46px; place-items: center; border-radius: 50%; background: var(--surface); color: var(--ink); transition: background .2s; }
+    .play-icon .icon { width: 17px; height: 17px; margin-left: 2px; fill: currentColor; }
+    .media-card:hover .play-icon { background: var(--orange); }
+    .media-copy { display: grid; gap: 5px; padding: 14px 16px 17px; }
+    .media-copy .mono { color: var(--rust); }
+    .media-copy p:last-child { color: var(--muted); font-size: .81rem; }
+
+    .contact { display: flex; align-items: end; justify-content: space-between; gap: 22px; padding: clamp(24px, 5vw, 68px); border-radius: var(--radius); background: var(--dark); color: #fffdfa; }
+    .contact .eyebrow { color: #ffac91; }
+    .contact h2 { font-size: clamp(3rem, 7vw, 7rem); }
+    .contact p:last-child { margin-top: 14px; color: #c3ccd2; }
+    .contact-link { display: inline-flex; flex: none; min-height: 47px; align-items: center; gap: 10px; padding: 0 16px; border-radius: 100px; background: var(--orange); color: var(--ink); font-size: .87rem; font-weight: 800; }
+    .contact-link:hover { background: #ff997a; }
+    .footer-strip { min-height: 70px; }
+    .footer-strip > a:last-child { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; color: var(--muted); }
+    .footer-strip > a:last-child:hover { color: var(--ink); }
+
+    .player-dialog { width: min(calc(100% - 28px), 850px); max-height: calc(100% - 28px); padding: 16px; border: 1px solid #3a4a57; border-radius: 18px; background: var(--dark); color: #fff; }
+    .player-dialog::backdrop { background: #0b1014d9; backdrop-filter: blur(5px); }
+    .player-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .player-top h2 { font: 700 clamp(1.5rem, 4vw, 2.5rem)/1 var(--display); }
+    .player-top .round-button { border-color: #607280; }
+    .player-slot { aspect-ratio: 16/9; background: #000; }
+    .player-slot iframe, .player-slot video { display: block; width: 100%; height: 100%; border: 0; }
+    .player-source { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; color: #b9dfff; text-decoration: underline; text-underline-offset: 3px; }
+
+
+    @media (max-width: 900px) {
+      .metric dt { min-height: 50px; align-content: start; }
+      .slide-position { display: none; }
+      .media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 740px) {
+      :root { --radius: 18px; }
+      .hero { min-height: 440px; }
+      .hero-main { margin-top: 30px; }
+      .dashboard { grid-template-columns: minmax(0, 1fr); }
+      .schematic { min-height: 236px; }
+      .metric dt { min-height: 0; }
+      .metric-value { font-size: clamp(2rem, 8vw, 4.1rem); }
+      .slide-position { display: inline; }
+      .projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lab { grid-template-columns: minmax(0, 1fr); }
+      .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .media-card:first-child { grid-column: 1 / -1; }
+      .media-card:first-child .media-photo { height: auto; aspect-ratio: 2; }
+    }
+
+    @media (max-width: 510px) {
+      .hero-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .hero-nav { grid-row: 2; justify-content: space-around; }
+      .hero-nav a { padding: 0 6px; font-size: clamp(.65rem, 2.9vw, .77rem); }
+      .hero-cta { min-height: 44px; justify-self: end; }
+      .hero-bottom { padding-top: 44px; }
+      .hero-main { margin-top: 32px; }
+      .hero-title { font-size: 26cqw; }
+      .profile-badge { font-size: .62rem; }
+      .mode-toggle { width: 44px; height: 44px; }
+      .mode-label { font-size: .56rem; }
+      .metric dt { min-height: 53px; }
+      .metric-detail { font-size: .67rem; }
+      .slide-position { display: none; }
+      .active-summary { gap: 6px; }
+      .active-summary h2 { font-size: clamp(1.02rem, 4vw, 1.45rem); }
+      .projects-grid, .media-grid { grid-template-columns: minmax(0, 1fr); }
+      .media-photo { height: auto; aspect-ratio: 2; }
+      .contact { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <svg class="visually-hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-logo" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9L12 2.5Z M3.5 7.5l8.5 5 8.5-5M12 12.5v9"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="icon-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="icon-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 14.1A9 9 0 0 1 9.9 3 9 9 0 1 0 21 14.1Z"/></symbol>
+    <symbol id="icon-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+    <symbol id="icon-gauge" viewBox="0 0 24 24"><path d="M4.6 18a9 9 0 1 1 14.8 0H4.6ZM12 15l4-5"/></symbol>
+    <symbol id="icon-phase" viewBox="0 0 24 24"><path d="M5 19v-4m7 4V9m7 10V5M3 19h18"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+
+
+  <main class="wrap" id="main">
+    <div class="showcase" id="top">
+      <section class="hero" data-mode="night" aria-labelledby="hero-title">
+        <div class="hero-visual" aria-hidden="true">
+          <!-- REPLACE IMAGE HERE - hero images are set in the CSS above. -->
+          <div class="hero-image night"></div>
+          <div class="hero-image day"></div>
+        </div>
+
+        <div class="hero-top">
+          <nav class="hero-nav" aria-label="Main navigation">
+            <a href="#projects">Projects</a>
+            <a href="#in-progress">In Progress</a>
+            <a href="#documentaries">Documentaries</a>
+            <a href="#contact">Contact</a>
+          </nav>
+          <a class="hero-cta" href="#contact">Get in Touch <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        </div>
+
+        <div class="hero-main"><h1 class="hero-title" id="hero-title">DIVAD-CODE</h1></div>
+
+        <div class="hero-bottom">
+          <div class="hero-caption">
+            <div class="profile-badge mono"><span class="dot" aria-hidden="true"></span> University of Pretoria (UP)</div>
+            <p>I&rsquo;m a <strong>Mechanical &amp; Aeronautical Engineering student</strong> focused on aerodynamics, CAD modeling, propulsion, and structural systems.</p>
+            <p class="availability">Open to graduate engineering roles, vacation work, and aerospace or motorsport research opportunities.</p>
+          </div>
+
+          <div class="hero-controls" id="hero-controls" hidden>
+            <button class="mode-toggle" id="mode-toggle" type="button" aria-label="Day render mode" aria-pressed="false">
+              <svg class="icon moon" aria-hidden="true"><use href="#icon-moon"/></svg>
+              <svg class="icon sun" aria-hidden="true"><use href="#icon-sun"/></svg>
+            </button>
+            <span class="mode-label mono" id="mode-label" aria-hidden="true">Night mode</span>
+            <span class="visually-hidden" id="mode-status" role="status"></span>
+          </div>
+        </div>
+        <div class="mode-progress" id="mode-progress" aria-hidden="true">
+          <span class="mode-percent mono" id="mode-percent">0%</span>
+          <div class="mode-progress-fill" id="mode-progress-fill"></div>
+        </div>
+      </section>
+
+      <section class="dashboard" id="dashboard" aria-label="Featured project explorer" tabindex="-1">
+        <figure class="schematic">
+          <div class="schematic-top">
+            <h2 class="mono"><svg class="icon" aria-hidden="true"><use href="#icon-crosshair"/></svg> CAD schematic</h2>
+            <span class="mono" aria-hidden="true" id="schematic-index">01 / 03</span>
+          </div>
+          <div class="schematic-stage" id="schematic-stage">
+            <!-- REPLACE IMAGE HERE - each project's data-blueprint sets its PNG. -->
+            <canvas id="schematic-canvas" role="img" aria-label="Airfoil section and illustrative streamlines"></canvas>
+            <img class="schematic-image" id="schematic-image" src="assets/blueprint-1.png" alt="Airfoil section and illustrative streamlines" hidden>
+            <noscript><p style="padding: 16px">Enable JavaScript to explore the project schematics.</p></noscript>
+          </div>
+          <figcaption class="schematic-caption mono"><span id="drawing-code">AER-01 &middot; SECTION VIEW</span><span id="drawing-view">Reference sketch</span></figcaption>
+        </figure>
+
+        <div class="telemetry">
+          <p class="eyebrow mono"><span class="dot" aria-hidden="true"></span> Project metrics</p>
+          <dl class="metrics">
+            <div class="metric">
+              <dt class="mono"><svg class="icon" aria-hidden="true"><use href="#icon-gauge"/></svg><span>Regime / Mach</span></dt>
+              <dd><span class="metric-value"><span>0.12</span><small class="metric-unit">Mach</small></span><span class="metric-detail">Low-speed wing study</span></dd>
+            </div>
+            <div class="metric">
+              <dt class="mono"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg><span>CAD &amp; FEA Stack</span></dt>
+              <dd><span class="metric-value"><span>03</span><small class="metric-unit">tools</small></span><span class="metric-detail">SolidWorks, Fluent, ParaView</span></dd>
+            </div>
+            <div class="metric">
+              <dt class="mono"><svg class="icon" aria-hidden="true"><use href="#icon-phase"/></svg><span>Phase / Status</span></dt>
+              <dd><span class="metric-value"><span>02</span><small class="metric-unit">/ 03</small></span><span class="metric-detail">Mesh convergence</span></dd>
+            </div>
+          </dl>
+          <div class="telemetry-bottom">
+            <div class="slide-navigation">
+              <div class="slide-controls" id="slide-controls" hidden>
+                <button class="round-button" id="previous" type="button" aria-label="Previous project"><svg class="icon" aria-hidden="true"><use href="#icon-left"/></svg></button>
+                <button class="round-button next" id="next" type="button" aria-label="Next project"><svg class="icon" aria-hidden="true"><use href="#icon-right"/></svg></button>
+              </div>
+              <span class="slide-position mono" id="slide-index" aria-hidden="true">01 / 03</span>
+            </div>
+            <div class="active-summary">
+              <h2 id="active-project">Subsonic Airfoil &amp; Wing CFD Optimization</h2>
+              <span class="project-preview artwork-cfd" id="project-preview" aria-hidden="true"></span>
+            </div>
+          </div>
+          <span class="visually-hidden" id="project-status" role="status"></span>
+        </div>
+      </section>
+    </div>
+
+    <section class="section" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <div><p class="eyebrow mono"><span class="dot" aria-hidden="true"></span> Portfolio</p><h2 id="projects-title">Featured projects</h2></div>
+        <div class="filters" id="filters" role="group" aria-label="Filter featured projects" hidden>
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" type="button" data-filter="cfd" aria-pressed="false">Aerodynamics &amp; CFD</button>
+          <button class="filter" type="button" data-filter="structures" aria-pressed="false">CAD &amp; Structures</button>
+          <button class="filter" type="button" data-filter="propulsion" aria-pressed="false">Propulsion &amp; Code</button>
+        </div>
+      </div>
+      <p class="visually-hidden" id="filter-status" role="status"></p>
+      <!-- Example coursework project entries. Card attributes supply the schematic path and dashboard metrics. -->
+      <div class="projects-grid">
+        <article class="project-card" data-category="cfd" data-blueprint="assets/blueprint-1.png" data-code="AER-01 &middot; SECTION VIEW"
+          data-description="Airfoil section and illustrative streamlines" data-regime="Regime / Mach|0.12|Mach|Low-speed wing study"
+          data-stack="CAD &amp; FEA Stack|03|tools|SolidWorks, Fluent, ParaView" data-phase="Phase / Status|02|/ 03|Mesh convergence">
+          <a class="project-link" href="#dashboard">
+            <!-- REPLACE IMAGE HERE - assets/project-1.png -->
+            <span class="project-photo artwork-cfd"><span class="project-tag mono">Aerodynamics &amp; CFD</span></span>
+            <div class="project-copy"><h3>Subsonic Airfoil &amp; Wing CFD Optimization</h3><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg><p>Compare lift and drag across airfoil profiles and angles of attack, then check how the selected profile behaves on a finite wing.</p></div>
+          </a>
+        </article>
+        <article class="project-card" data-category="structures" data-blueprint="assets/blueprint-2.png" data-code="STR-02 &middot; FRAME GEOMETRY"
+          data-description="Triangulated lightweight space frame" data-regime="Load / Cases|04|cases|Bending, torsion, braking and cornering"
+          data-stack="CAD &amp; FEA Stack|02|tools|SolidWorks, Ansys Mechanical" data-phase="Phase / Status|01|/ 03|Baseline load cases">
+          <a class="project-link" href="#dashboard">
+            <!-- REPLACE IMAGE HERE - assets/project-2.png -->
+            <span class="project-photo artwork-structures"><span class="project-tag mono">CAD &amp; Structures</span></span>
+            <div class="project-copy"><h3>Airframe &amp; Chassis Structural FEA Study</h3><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg><p>Model lightweight frame concepts and compare stiffness, mass, and load paths under bending and torsion.</p></div>
+          </a>
+        </article>
+        <article class="project-card" data-category="propulsion" data-blueprint="assets/blueprint-3.png" data-code="PRP-03 &middot; SYSTEM VIEW"
+          data-description="Electric propulsion and flight telemetry block diagram" data-regime="Input / Sampling|50|Hz|Simulated flight telemetry"
+          data-stack="Modeling Stack|03|tools|Python, NumPy, MATLAB" data-phase="Phase / Status|03|/ 03|Replay and comparison">
+          <a class="project-link" href="#dashboard">
+            <!-- REPLACE IMAGE HERE - assets/project-3.png -->
+            <span class="project-photo artwork-propulsion"><span class="project-tag mono">Propulsion &amp; Code</span></span>
+            <div class="project-copy"><h3>Propulsion &amp; Flight Telemetry Simulation</h3><svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg><p>Model an electric propeller powertrain and replay synthetic telemetry to compare thrust, current draw, and battery endurance.</p></div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="section lab" id="in-progress" aria-labelledby="lab-title">
+      <div class="lab-intro">
+        <p class="eyebrow mono"><span class="dot" aria-hidden="true"></span> Capstone &amp; lab</p>
+        <h2 id="lab-title">In progress</h2>
+        <p>Final-year research and lab prototypes, from numerical models to bench tests.</p>
+      </div>
+      <!-- Example milestones and completion estimates. -->
+      <ol class="lab-list">
+        <li class="lab-item">
+          <div class="lab-item-top"><h3 id="lab-wing">Low-Reynolds-number wing study</h3><span class="mono lab-status">Capstone</span></div>
+          <progress value="68" max="100" aria-labelledby="lab-wing">68%</progress>
+          <div class="lab-item-bottom"><p>Checking mesh independence before comparing lift and drag with wind-tunnel data.</p><span class="mono" aria-hidden="true">68%</span></div>
+        </li>
+        <li class="lab-item">
+          <div class="lab-item-top"><h3 id="lab-balance">Wind-tunnel force balance</h3><span class="mono lab-status">Prototype</span></div>
+          <progress value="45" max="100" aria-labelledby="lab-balance">45%</progress>
+          <div class="lab-item-bottom"><p>Modeling the fixture and calibrating the load cells with known weights.</p><span class="mono" aria-hidden="true">45%</span></div>
+        </li>
+        <li class="lab-item">
+          <div class="lab-item-top"><h3 id="lab-thrust">Electric propulsion test stand</h3><span class="mono lab-status">Lab testing</span></div>
+          <progress value="30" max="100" aria-labelledby="lab-thrust">30%</progress>
+          <div class="lab-item-bottom"><p>Verifying time alignment between thrust, RPM, voltage, and current measurements.</p><span class="mono" aria-hidden="true">30%</span></div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section" id="documentaries" aria-labelledby="media-title">
+      <div class="section-heading"><div><p class="eyebrow mono"><span class="dot" aria-hidden="true"></span> Engineering media</p><h2 id="media-title">Documentaries &amp; visual logs</h2></div></div>
+      <div class="media-grid">
+        <!-- Replace the poster class and YouTube URL and ID with your own. For an MP4, set href and data-video to the file URL and remove data-youtube. -->
+        <a class="media-card" href="https://www.youtube.com/watch?v=ofDXrrAFj7s" data-youtube="ofDXrrAFj7s">
+          <span class="media-photo artwork-structures"><span class="play-icon"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span></span>
+          <div class="media-copy"><p class="mono">Engineering build log</p><h3>Designing and Manufacturing a Formula Student Car</h3><p>University of Birmingham &middot; UBRacing</p></div>
+        </a>
+        <a class="media-card" href="https://www.youtube.com/watch?v=B4SU7Zct0Ak" data-youtube="B4SU7Zct0Ak">
+          <span class="media-photo artwork-cfd"><span class="play-icon"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span></span>
+          <div class="media-copy"><p class="mono">Simulation breakdown</p><h3>2D Airfoil CFD in OpenFOAM</h3><p>CFD Simplified</p></div>
+        </a>
+        <a class="media-card" href="https://www.youtube.com/watch?v=P6sCjXISmEU" data-youtube="P6sCjXISmEU">
+          <span class="media-photo artwork-propulsion"><span class="play-icon"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg></span></span>
+          <div class="media-copy"><p class="mono">Technical test</p><h3>Wind Tunnel Testing</h3><p>NASA Video</p></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div><p class="eyebrow mono"><span class="dot" aria-hidden="true"></span> Contact</p><h2 id="contact-title">Get in touch.</h2><p>I&rsquo;m open to graduate engineering roles, vacation work, and aerospace or motorsport research opportunities.</p></div>
+      <!-- Replace with your preferred contact link. -->
+      <a class="contact-link" href="https://github.com/DIVAD-Code">Find me on GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+    </section>
+  </main>
+
+  <footer class="wrap footer-strip">
+    <a class="brand" href="#top"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></span> DIVAD-CODE</a>
+    <a class="mono" href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></a>
+  </footer>
+
+  <dialog class="player-dialog" id="player-dialog" aria-labelledby="player-title">
+    <div class="player-top"><h2 id="player-title"></h2><form method="dialog"><button class="round-button" aria-label="Close video" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form></div>
+    <div class="player-slot" id="player-slot"></div>
+    <a class="player-source" id="player-source" target="_blank" rel="noopener">Open source video</a>
+  </dialog>
+
+  <script>
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const twoDigits = number => String(number).padStart(2, '0');
+
+
+    const hero = $('.hero');
+    const title = $('.hero-title');
+    const titleFrame = $('.hero-main');
+
+    function fitTitle() {
+      if (title.offsetWidth) title.style.transform = 'scaleX(' + titleFrame.clientWidth / title.offsetWidth + ')';
+    }
+
+    document.fonts.ready.then(fitTitle);
+
+    const modeButton = $('#mode-toggle');
+    const modeProgress = $('#mode-progress');
+    const modeFill = $('#mode-progress-fill');
+    const modePercent = $('#mode-percent');
+    const modeDuration = parseFloat(getComputedStyle(hero).getPropertyValue('--mode-duration'));
+    let modeFrame;
+    let modeTimer;
+
+    modeButton.addEventListener('click', () => {
+      cancelAnimationFrame(modeFrame);
+      clearTimeout(modeTimer);
+      const day = hero.dataset.mode === 'night';
+      const modeName = day ? 'Day mode' : 'Night mode';
+      hero.dataset.mode = day ? 'day' : 'night';
+      modeButton.setAttribute('aria-pressed', day);
+      $('#mode-label').textContent = modeName;
+      $('#mode-status').textContent = '';
+      modeProgress.classList.add('is-visible');
+      if (!reducedMotion.matches) hero.classList.add('is-switching');
+      modeFill.style.transform = 'scaleX(0)';
+      modePercent.textContent = '0%';
+      const startedAt = performance.now();
+      const duration = reducedMotion.matches ? 0 : modeDuration;
+
+      function updateProgress(now) {
+        const ratio = duration ? Math.min(1, (now - startedAt) / duration) : 1;
+        modeFill.style.transform = 'scaleX(' + ratio + ')';
+        modePercent.textContent = Math.floor(ratio * 100) + '%';
+        if (ratio < 1) {
+          modeFrame = requestAnimationFrame(updateProgress);
+          return;
+        }
+        $('#mode-status').textContent = modeName + ' active';
+        modeTimer = setTimeout(() => {
+          modeProgress.classList.remove('is-visible');
+          hero.classList.remove('is-switching');
+        }, 260);
+      }
+
+      modeFrame = requestAnimationFrame(updateProgress);
+    });
+    $('#hero-controls').hidden = false;
+
+    const cards = $$('.project-card');
+    const projects = cards.map(card => ({
+      title: $('h3', card).textContent,
+      category: card.dataset.category,
+      description: card.dataset.description,
+      blueprint: card.dataset.blueprint,
+      code: card.dataset.code,
+      metrics: [card.dataset.regime, card.dataset.stack, card.dataset.phase].map(metric => metric.split('|'))
+    }));
+    const metrics = $$('.metric');
+    const stage = $('#schematic-stage');
+    const canvas = $('#schematic-canvas');
+    const context = canvas.getContext('2d');
+    const schematicImage = $('#schematic-image');
+    const preview = $('#project-preview');
+    let index = 0;
+
+    function drawPath(points, color = '#abedf3', width = 1.35) {
+      context.beginPath();
+      context.moveTo(...points[0]);
+      for (const point of points.slice(1)) context.lineTo(...point);
+      context.strokeStyle = color;
+      context.lineWidth = width;
+      context.stroke();
+    }
+
+    function drawAirfoil() {
+      for (const n of [-3, -2, -1, 1, 2, 3]) {
+        const y = 75 + n * 13;
+        const deflection = 36 / n;
+        context.beginPath();
+        context.moveTo(0, y);
+        context.bezierCurveTo(82, y, 78, y + deflection, 126, y + deflection);
+        context.bezierCurveTo(220, y + deflection, 226, y, 320, y);
+        context.strokeStyle = '#74c9dc9c';
+        context.lineWidth = 1;
+        context.stroke();
+        drawPath([[302, y - 3], [308, y], [302, y + 3]], '#74c9dc9c', 1);
+      }
+
+      context.beginPath();
+      context.moveTo(61, 77);
+      context.bezierCurveTo(68, 54, 120, 43, 165, 51);
+      context.bezierCurveTo(205, 56, 243, 67, 272, 73);
+      context.bezierCurveTo(234, 77, 200, 83, 156, 86);
+      context.bezierCurveTo(104, 92, 62, 88, 61, 77);
+      context.closePath();
+      context.fillStyle = '#142529';
+      context.fill();
+      context.strokeStyle = '#e4faff';
+      context.lineWidth = 2;
+      context.stroke();
+
+      context.setLineDash([5, 4]);
+      drawPath([[54, 77], [283, 73]], '#abedf3a0', 1);
+      context.setLineDash([]);
+    }
+
+    function drawFrame() {
+      const lower = [[13, 94], [63, 103], [138, 125], [237, 124], [307, 92], [269, 69], [210, 79], [124, 68], [49, 68], [13, 94]];
+      const upper = [[13, 73], [63, 77], [138, 84], [237, 77], [307, 60], [269, 29], [210, 29], [124, 29], [49, 47], [13, 73]];
+      drawPath(lower, '#71acb8');
+      drawPath(upper, '#ecfdff', 1.9);
+      for (let joint = 0; joint < upper.length - 1; joint++) {
+        drawPath([lower[joint], upper[joint], lower[joint + 1]], '#b3dfe4');
+      }
+      drawPath([upper[1], upper[8], upper[2], upper[7], upper[3], upper[6], upper[4], upper[5]], '#99dce5');
+      drawPath([lower[1], lower[8], lower[2], lower[7], lower[3], lower[6], lower[4]], '#71acb8');
+    }
+
+    function drawPropulsion() {
+      const blocks = [[12, 'BATTERY'], [122, 'MOTOR'], [232, 'PROPELLER']];
+      context.font = '11px monospace';
+      context.textAlign = 'center';
+      for (const [x, label] of blocks) {
+        context.strokeStyle = '#abedf3';
+        context.lineWidth = 1.35;
+        context.strokeRect(x, 21, 76, 32);
+        context.fillStyle = '#e8fcff';
+        context.fillText(label, x + 38, 41);
+      }
+      for (const x of [88, 198]) {
+        drawPath([[x, 37], [x + 28, 37]]);
+        drawPath([[x + 23, 32], [x + 28, 37], [x + 23, 42]]);
+      }
+      drawPath([[23, 75], [23, 122], [304, 122]], '#74b3bc');
+      drawPath([[24, 117], [61, 107], [93, 109], [120, 90], [151, 96], [171, 80], [206, 87], [226, 78], [263, 83], [301, 67]], '#e8fcff', 1.65);
+      drawPath([[24, 115], [51, 115], [79, 110], [106, 115], [134, 106], [163, 109], [190, 98], [218, 103], [247, 93], [274, 96], [301, 91]], '#76c1cd');
+    }
+
+    const drawings = { cfd: drawAirfoil, structures: drawFrame, propulsion: drawPropulsion };
+
+    function drawSchematic() {
+      if (!context || canvas.hidden) return;
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      if (!width || !height) return;
+
+      const pixels = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * pixels);
+      canvas.height = Math.round(height * pixels);
+      context.setTransform(pixels, 0, 0, pixels, 0, 0);
+      const scale = Math.min((width - 46) / 320, (height - 22) / 143);
+      context.translate((width - 320 * scale) / 2, (height - 143 * scale) / 2);
+      context.scale(scale, scale);
+      context.lineJoin = 'round';
+      context.lineCap = 'round';
+      drawings[projects[index].category]();
+      drawPath([[9, 131], [311, 131]], '#91c4cc7a', 1);
+      drawPath([[9, 127], [9, 135]], '#91c4cc', 1);
+      drawPath([[311, 127], [311, 135]], '#91c4cc', 1);
+    }
+
+    function syncSchematicImage() {
+      const loaded = schematicImage.complete && schematicImage.naturalWidth > 0;
+      schematicImage.hidden = !loaded;
+      canvas.hidden = loaded;
+      $('#drawing-view').textContent = loaded ? 'Project schematic' : 'Reference sketch';
+      if (!loaded) drawSchematic();
+    }
+
+    schematicImage.addEventListener('load', syncSchematicImage);
+    schematicImage.addEventListener('error', syncSchematicImage);
+
+    function updateSchematic(project, animate) {
+      $('#drawing-code').textContent = project.code;
+      canvas.setAttribute('aria-label', project.description);
+      schematicImage.alt = project.description;
+      if (schematicImage.getAttribute('src') !== project.blueprint) schematicImage.src = project.blueprint;
+      syncSchematicImage();
+      stage.getAnimations().forEach(animation => animation.cancel());
+      if (animate && !reducedMotion.matches) {
+        stage.animate([{ opacity: .4, transform: 'translateY(4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 350, easing: 'ease-out' });
+      }
+    }
+
+    function setMetric(metric, [label, amount, unit, detail], direction) {
+      const value = $('.metric-value', metric);
+      const number = $('span', value);
+      const previous = $('.rolling-out', value);
+      if (previous) previous.remove();
+      number.getAnimations().forEach(animation => animation.cancel());
+
+      if (direction && amount !== number.textContent && !reducedMotion.matches) {
+        const outgoing = number.cloneNode(true);
+        outgoing.classList.add('rolling-out');
+        outgoing.setAttribute('aria-hidden', 'true');
+        value.append(outgoing);
+        const timing = { duration: 420, easing: 'cubic-bezier(.2,.75,.25,1)' };
+        outgoing.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-115 * direction}%)` }], timing)
+          .addEventListener('finish', () => outgoing.remove());
+        number.animate([{ transform: `translateY(${115 * direction}%)` }, { transform: 'translateY(0)' }], timing);
+      }
+
+      $('dt span', metric).textContent = label;
+      number.textContent = amount;
+      $('.metric-unit', metric).textContent = unit;
+      $('.metric-detail', metric).textContent = detail;
+    }
+
+    function showProject(nextIndex, direction = 0) {
+      index = (nextIndex + projects.length) % projects.length;
+      const project = projects[index];
+      $('#active-project').textContent = project.title;
+      const position = `${twoDigits(index + 1)} / ${twoDigits(projects.length)}`;
+      $('#slide-index').textContent = position;
+      $('#schematic-index').textContent = position;
+      preview.className = `project-preview artwork-${project.category}`;
+      metrics.forEach((metric, column) => setMetric(metric, project.metrics[column], direction));
+      updateSchematic(project, Boolean(direction));
+      if (direction) $('#project-status').textContent = `${project.title}, project ${index + 1} of ${projects.length}`;
+    }
+
+    $('#previous').addEventListener('click', () => showProject(index - 1, -1));
+    $('#next').addEventListener('click', () => showProject(index + 1, 1));
+    $('#dashboard').addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      event.preventDefault();
+      showProject(index + direction, direction);
+    });
+
+    cards.forEach((card, cardIndex) => {
+      $('.project-link', card).addEventListener('click', () => showProject(cardIndex, Math.sign(cardIndex - index)));
+    });
+
+    const filterButtons = $$('.filter');
+    for (const button of filterButtons) {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        filterButtons.forEach(item => item.setAttribute('aria-pressed', item === button));
+        cards.forEach(card => { card.hidden = filter !== 'all' && card.dataset.category !== filter; });
+        const count = cards.filter(card => !card.hidden).length;
+        $('#filter-status').textContent = `Showing ${count} ${count === 1 ? 'project' : 'projects'}`;
+      });
+    }
+
+    $('#slide-controls').hidden = false;
+    $('#filters').hidden = false;
+    showProject(0);
+    fitTitle();
+    const resizeObserver = new ResizeObserver(() => {
+      fitTitle();
+      drawSchematic();
+    });
+    resizeObserver.observe(titleFrame);
+    resizeObserver.observe(stage);
+
+    const dialog = $('#player-dialog');
+    const playerSlot = $('#player-slot');
+    let playerTrigger;
+
+    for (const link of $$('.media-card')) {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof dialog.showModal !== 'function') return;
+        const { youtube, video } = link.dataset;
+        if (!youtube && !video) return;
+        event.preventDefault();
+        playerTrigger = link;
+        const name = $('h3', link).textContent;
+        $('#player-title').textContent = name;
+        $('#player-source').href = link.href;
+        let player;
+
+        if (video) {
+          player = document.createElement('video');
+          player.src = video;
+          player.controls = true;
+          player.autoplay = true;
+          player.playsInline = true;
+          player.setAttribute('aria-label', name);
+        } else {
+          player = document.createElement('iframe');
+          player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtube)}?autoplay=1&rel=0`;
+          player.title = name;
+          player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          player.referrerPolicy = 'strict-origin-when-cross-origin';
+          player.allowFullscreen = true;
+        }
+
+        playerSlot.replaceChildren(player);
+        dialog.showModal();
+      });
+    }
+
+    dialog.addEventListener('close', () => {
+      playerSlot.replaceChildren();
+      playerTrigger?.focus({ preventScroll: true });
+    });
+  </script>
+</body>
+</html>
