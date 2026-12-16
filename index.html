@@ -28,6 +28,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.179.1/examples/jsm/"}}
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -98,22 +101,10 @@
     .hero.is-inspectable { cursor: grab; }
     .hero.is-dragging { cursor: grabbing; user-select: none; }
     .hero-visual, .hero-image { position: absolute; inset: 0; }
-    .hero-visual { z-index: -1; background: #172126; }
-    .hero-image {
-      background-image: var(--grade), var(--photo), var(--backdrop);
-      background-position: center;
-      background-size: cover;
-    }
-    /* REPLACE IMAGE HERE - both file URLs resolve relative to this page. */
-    .hero-image.night {
-      --photo: url("assets/hero-night.png");
-      --grade: linear-gradient(0deg, #080c10f2, #080c1066 38%, #080c1022 66%, #080c1077);
-      --backdrop: linear-gradient(133deg, transparent 54%, #a3c5ce54 54.2%, transparent 54.5%, transparent 56%, #5377894d 56.2%, #0b141cf0 68%, transparent 68.3%), repeating-linear-gradient(121deg, transparent 0 24px, #8eb6c730 24px 25px), linear-gradient(125deg, #0c161c 16%, #213b47 46%, #78959d 68%, #15262e 91%);
-    }
+    .hero-visual { z-index: -1; background: #06080B; }
+    .hero-image.night { background: radial-gradient(ellipse at 50% 47%, #0B0F15 0%, #06080B 100%); }
     .hero-image.day {
-      --photo: url("assets/hero-day.png");
-      --grade: linear-gradient(0deg, #14171afa, #14171a63 42%, #14171a22 72%, #14171a73);
-      --backdrop: linear-gradient(133deg, transparent 53%, #f2eee2 53.2%, #cbc3ac5e 53.5% 57%, #d8ceba5c 57.2%, #786f5dcc 68%, transparent 68.3%), repeating-linear-gradient(121deg, transparent 0 24px, #fff9eb59 24px 25px), linear-gradient(125deg, #486978 5%, #8eacb7 45%, #f4e2c5 73%, #82939b 100%);
+      background: radial-gradient(ellipse at 50% 47%, #F7F8FA 0%, #EAECEF 100%);
       opacity: 0;
       transition: opacity var(--mode-duration) ease;
     }
@@ -130,8 +121,12 @@
     .hud-readout span { justify-self: start; padding: 1px 4px; background: #10191de0; white-space: nowrap; }
     .hud-readout span:last-child { justify-self: end; }
     .hero.is-switching .hud-readout { visibility: hidden; }
+    :root[data-theme="light"] .hero-hud { border-color: #38546c42; color: #273e51; }
+    :root[data-theme="light"] .hud-corner { color: #536d82; }
+    :root[data-theme="light"] .hud-readout span { background: #f7f8faeb; }
     .hero-top { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
     .hero-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px; border: 1px solid #ffffff45; border-radius: 999px; background: #10181c80; backdrop-filter: blur(16px); }
+    :root[data-theme="light"] .hero-nav { background: #10181cde; }
     .hero-nav a { display: grid; min-height: 44px; place-items: center; padding: 0 clamp(9px, 1.4vw, 20px); border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
     .hero-nav a:first-child { background: #fffdfa; color: var(--on-accent); }
     .hero-nav a:hover { background: var(--orange); color: var(--on-accent); }
@@ -144,6 +139,8 @@
     .roll-link:focus-visible .roll-letter span { transform: translateY(-100%); }
     @media (hover: hover) { .roll-link:hover .roll-letter span { transform: translateY(-100%); } }
     .scene-caption { position: relative; z-index: 1; align-self: flex-start; margin-top: 12px; padding: 5px 8px; border: 1px solid #bdebf024; border-radius: 5px; background: #10191de0; color: #d3f2f5; pointer-events: none; }
+    :root[data-theme="light"] .scene-caption, :root[data-theme="light"] .profile-badge { border-color: #38546c42; background: #f7f8faeb; color: #273e51; }
+    :root[data-theme="light"] .hero-caption p, :root[data-theme="light"] .mode-label, :root[data-theme="light"] .mode-percent { color: #172431; text-shadow: none; }
     .hero-bottom { position: relative; z-index: 2; display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: clamp(72px, 16vh, 210px); }
     .hero-caption { display: grid; gap: 10px; max-width: 645px; }
     .profile-badge { display: inline-flex; justify-self: start; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #ffffff45; border-radius: 999px; background: #14191da6; }
@@ -418,7 +415,6 @@
     <div class="showcase" id="top">
       <section class="hero" aria-label="Interactive aerodynamic viewport">
         <div class="hero-visual" aria-hidden="true">
-          <!-- REPLACE IMAGE HERE - hero images are set in the CSS above. -->
           <div class="hero-image night"></div>
           <div class="hero-image day"></div>
         </div>
@@ -450,7 +446,8 @@
           </div>
         </div>
 
-        <p class="scene-caption mono" id="scene-caption" hidden><span id="scene-model">Aero Chassis // Ground-Effect Vortex</span><span id="inspection-hint"> &mdash; Drag to inspect<span class="visually-hidden"> or use the arrow keys when the viewport has focus.</span></span></p>
+        <p class="scene-caption mono" id="scene-loading" role="status" hidden><span id="scene-loading-label">Loading W17 telemetry...</span><span id="scene-loading-progress" aria-hidden="true"></span></p>
+        <p class="scene-caption mono" id="scene-caption" hidden><span id="scene-model">2026 Mercedes W17</span><span id="inspection-hint"> &mdash; Drag to inspect<span class="visually-hidden"> or use the arrow keys when the viewport has focus.</span></span></p>
 
         <div class="hero-bottom">
           <div class="hero-caption">
@@ -1279,6 +1276,10 @@
 
 
     const airflowCanvas = $('#airflow-canvas');
+    const sceneLoading = $('#scene-loading');
+    const sceneLoadingLabel = $('#scene-loading-label');
+    const sceneLoadingProgress = $('#scene-loading-progress');
+    sceneLoading.hidden = false;
     let wakeAirflow;
     let heroVisible = false;
     new IntersectionObserver(([entry]) => {
@@ -1287,25 +1288,47 @@
     }).observe(hero);
 
     document.addEventListener('DOMContentLoaded', () => {
-      startAirflow().catch(() => { airflowCanvas.hidden = true; });
+      startAirflow().catch(() => {
+        airflowCanvas.hidden = true;
+        sceneLoadingLabel.textContent = 'W17 viewport unavailable';
+        sceneLoadingProgress.textContent = '';
+        sceneLoading.hidden = false;
+      });
     });
 
     async function startAirflow() {
       const rendererOptions = { antialias: true, alpha: true, powerPreference: 'high-performance' };
       const context = airflowCanvas.getContext('webgl2', rendererOptions);
-      if (!context) return;
-      const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.min.js');
+      if (!context) throw new Error('WebGL 2 is unavailable');
+      const [THREE, { GLTFLoader }, { mergeGeometries }] = await Promise.all([
+        import('three'),
+        import('three/addons/loaders/GLTFLoader.js'),
+        import('three/addons/utils/BufferGeometryUtils.js')
+      ]);
       const { clamp, damp } = THREE.MathUtils;
       const renderer = new THREE.WebGLRenderer({ canvas: airflowCanvas, context, ...rendererOptions });
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, 1, .08, 48);
       const model = new THREE.Group();
       const flow = new THREE.Group();
+      const w17 = new THREE.Group();
       scene.add(model);
-      model.add(flow);
+      model.add(flow, w17);
+      flow.position.set(.20, -.73, 0);
+      w17.visible = false;
+
+      const sky = new THREE.HemisphereLight(0xe6f1ff, 0x455365, 1.55);
+      const key = new THREE.DirectionalLight(0xfff4e6, 3.0);
+      const fill = new THREE.DirectionalLight(0xcfe4ff, 1.85);
+      const rimLight = new THREE.DirectionalLight(0x85e4ff, 2.75);
+      key.position.set(-5, 8, 5);
+      fill.position.set(-2, 4, -7);
+      rimLight.position.set(7, 4, 2);
+      scene.add(sky, key, fill, rimLight);
 
       const wireMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .73, depthWrite: false });
-      const flowMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .2, depthWrite: false });
 
 
       const curve = (points, closed = false) => new THREE.CatmullRomCurve3(
@@ -1313,232 +1336,6 @@
       );
       const lineGeometry = points => new THREE.BufferGeometry()
         .setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
-
-      function stroke(target, points, closed = false) {
-        const end = closed ? points.length : points.length - 1;
-        for (let i = 0; i < end; i++) target.push(...points[i], ...points[(i + 1) % points.length]);
-      }
-
-      function quad(target, a, b, c, d) {
-        target.push(...a, ...b, ...c, ...a, ...c, ...d);
-      }
-
-      function makeChassis() {
-        const outline = [];
-        const bodyFaces = [];
-        const aeroFaces = [];
-        const detail = new THREE.Group();
-        const wheels = [];
-
-        const skin = (color, opacity) => new THREE.MeshBasicMaterial({
-          color, opacity, transparent: true, depthWrite: false, side: THREE.DoubleSide
-        });
-        const bodyMaterial = skin(0x307797, .31);
-        const aeroMaterial = skin(0x177e9e, .23);
-        const tireMaterial = new THREE.MeshBasicMaterial({ color: 0x13212b, opacity: .88, transparent: true });
-        const tireLineMaterial = new THREE.LineBasicMaterial({ color: 0x4e96ae, opacity: .59, transparent: true });
-        const rimMaterial = new THREE.LineBasicMaterial({ color: 0xb0f5ff, opacity: .9, transparent: true });
-        const finishes = [bodyMaterial, aeroMaterial, tireMaterial, tireLineMaterial, rimMaterial]
-          .map(material => ({ material, opacity: material.opacity }));
-
-        function panel(points) {
-          stroke(outline, points, true);
-          for (let i = 1; i < points.length - 1; i++) aeroFaces.push(...points[0], ...points[i], ...points[i + 1]);
-        }
-
-        function loft(stations, rings, openCockpit = false) {
-          const centers = curve(stations.map(([x, y, z]) => [x, y, z])).getPoints(rings);
-          const widths = curve(stations.map(([x, , , width, height]) => [x, width, height])).getPoints(rings);
-          const sides = 32;
-          const section = centers.map((center, row) => Array.from({ length: sides }, (_, index) => {
-            const angle = index * Math.PI * 2 / sides;
-            const rise = Math.sin(angle);
-            return [
-              center.x,
-              center.y + rise * widths[row].z,
-              center.z + Math.cos(angle) * widths[row].y * (1 + .16 * rise)
-            ];
-          }));
-          for (let row = 0; row < section.length; row++) {
-            for (let side = 0; side < sides; side++) {
-              const next = (side + 1) % sides;
-              const a = section[row][side];
-              const b = section[row][next];
-              const opening = openCockpit && a[0] > -.67 && a[0] < .52 &&
-                Math.sin((side + .5) * Math.PI * 2 / sides) > .57;
-              if (opening) continue;
-              if (row % 2 === 0 || row === rings) outline.push(...a, ...b);
-              if (row === rings) continue;
-              const c = section[row + 1][next];
-              const d = section[row + 1][side];
-              quad(bodyFaces, a, b, c, d);
-              if (side % 4 === 0) outline.push(...a, ...d);
-            }
-          }
-        }
-
-        loft([
-          [-3.5, .32, 0, .11, .06], [-3.05, .42, 0, .18, .12],
-          [-2.4, .49, 0, .235, .16], [-1.65, .57, 0, .33, .21],
-          [-.86, .63, 0, .48, .32], [-.32, .64, 0, .49, .35],
-          [.48, .66, 0, .46, .33], [1.1, .59, 0, .41, .32],
-          [1.75, .54, 0, .32, .25], [2.47, .46, 0, .19, .15]
-        ], 28, true);
-
-        for (const side of [-1, 1]) {
-          loft([
-            [-.99, .40, side * .55, .12, .13],
-            [-.62, .47, side * .70, .28, .24],
-            [-.11, .47, side * .80, .34, .26],
-            [.55, .44, side * .79, .35, .24],
-            [1.16, .385, side * .68, .27, .19],
-            [1.72, .365, side * .51, .19, .16],
-            [2.05, .40, side * .36, .12, .12]
-          ], 18);
-          stroke(outline, curve([
-            [-.86, .46, side * .50], [-.67, .66, side * .59],
-            [-.59, .61, side * .86], [-.75, .42, side * .90],
-            [-.9, .31, side * .72]
-          ], true).getPoints(36).map(point => point.toArray()));
-        }
-
-        const cockpit = curve([
-          [-.85, .90, 0], [-.65, .94, -.29], [-.16, .98, -.40],
-          [.41, .96, -.32], [.62, .91, 0], [.41, .96, .32],
-          [-.16, .98, .40], [-.65, .94, .29]
-        ], true);
-        stroke(outline, cockpit.getPoints(72).map(point => point.toArray()));
-
-        const haloPaths = [
-          [[.63, 1.03, -.39], [.36, 1.23, -.40], [-.19, 1.32, -.42], [-.63, 1.22, -.25],
-            [-.76, 1.18, 0], [-.63, 1.22, .25], [-.19, 1.32, .42], [.36, 1.23, .40], [.63, 1.03, .39]],
-          [[-.76, 1.18, 0], [-.90, .94, 0], [-1.03, .86, 0]]
-        ];
-        for (const points of haloPaths) {
-          const hoop = curve(points);
-          stroke(outline, hoop.getPoints(64).map(point => point.toArray()));
-          detail.add(new THREE.Mesh(new THREE.TubeGeometry(hoop, 40, .039, 8, false), bodyMaterial));
-        }
-
-        panel([[.45, .96, 0], [.82, 1.33, 0], [1.23, 1.40, 0], [2.40, 1.20, 0], [2.50, .73, 0]]);
-        stroke(outline, [[.82, 1.21, 0], [1.23, 1.26, 0], [2.34, 1.11, 0]]);
-        const floorStations = [
-          [-1.78, .15, .59], [-1.25, .105, 1.16], [-.30, .095, 1.21],
-          [.63, .10, 1.17], [1.42, .13, 1.00], [2.15, .28, .82], [2.93, .46, .77]
-        ];
-        for (let i = 1; i < floorStations.length; i++) {
-          const [x, y, width] = floorStations[i - 1];
-          const [nextX, nextY, nextWidth] = floorStations[i];
-          quad(aeroFaces, [x, y, -width], [x, y, width], [nextX, nextY, nextWidth], [nextX, nextY, -nextWidth]);
-        }
-        for (const side of [-1, 1]) {
-          stroke(outline, curve(floorStations.map(([x, y, width]) => [x, y, side * width])).getPoints(80).map(point => point.toArray()));
-          stroke(outline, curve(floorStations.map(([x, y, width]) => [x, y + .047, side * (width - .058)])).getPoints(80).map(point => point.toArray()));
-        }
-        for (const z of [-.69, -.46, -.23, 0, .23, .46, .69]) {
-          panel([[1.2, .12, z * 1.06], [2.14, .18, z], [2.96, .26, z * .96],
-            [2.96, .46, z * .96], [2.14, .28, z]]);
-        }
-        stroke(outline, [[2.93, .46, -.77], [2.93, .46, .77]]);
-
-        function wingElement(lead, height, span, chord, sweep, rise) {
-          const stations = 28;
-          const sections = Array.from({ length: stations + 1 }, (_, index) => {
-            const t = index / stations * 2 - 1;
-            const x = lead + sweep * t * t;
-            const y = height + rise * t * t;
-            const z = span * t;
-            return [[x, y, z], [x + chord * .33, y + .075, z], [x + chord, y + .095, z],
-              [x + chord * .38, y - .037, z]];
-          });
-          for (let i = 1; i < sections.length; i++) {
-            for (let j = 0; j < 4; j++) {
-              const k = (j + 1) % 4;
-              quad(aeroFaces, sections[i - 1][j], sections[i - 1][k], sections[i][k], sections[i][j]);
-              outline.push(...sections[i - 1][j], ...sections[i][j]);
-            }
-            if (i % 4 === 0 || i === stations) stroke(outline, sections[i], true);
-          }
-          stroke(outline, sections[0], true);
-        }
-
-        wingElement(-3.80, .16, 1.45, .70, .25, .04);
-        wingElement(-3.27, .28, 1.39, .54, .27, .07);
-        wingElement(-2.91, .41, 1.31, .38, .23, .06);
-        wingElement(2.11, 1.17, 1.10, .87, .07, .034);
-        wingElement(2.64, 1.42, 1.10, .52, .08, .044);
-        for (const side of [-1, 1]) {
-          panel([[-3.60, .15, side * 1.45], [-3.32, .55, side * 1.44],
-            [-2.77, .62, side * 1.38], [-2.48, .40, side * 1.40], [-2.77, .18, side * 1.47]]);
-          stroke(outline, [[-3.40, .27, side * 1.46], [-3.10, .39, side * 1.48], [-2.77, .47, side * 1.43]]);
-          panel([[2.14, .78, side * 1.09], [2.11, 1.26, side * 1.10], [2.65, 1.53, side * 1.10],
-            [3.27, 1.52, side * 1.10], [3.14, .96, side * 1.12], [2.83, .79, side * 1.12]]);
-          for (const y of [1.02, 1.12, 1.22]) stroke(outline, [[2.52, y, side * 1.12], [2.89, y + .055, side * 1.13]]);
-          panel([[1.93, .56, side * .27], [2.15, 1.16, side * .27], [2.39, 1.19, side * .27], [2.22, .60, side * .27]]);
-        }
-        stroke(outline, [[2.55, 1.23, 0], [2.79, 1.44, 0], [3.10, 1.49, 0]]);
-
-        const wheelSpecs = [
-          { axle: -2.22, radius: .515, width: .42, track: 1.21 },
-          { axle: 1.97, radius: .55, width: .53, track: 1.23 }
-        ];
-        for (const spec of wheelSpecs) {
-          const { axle, radius, width, track } = spec;
-          const half = width / 2;
-          const rimRadius = radius * .67;
-          const tireProfile = [
-            [rimRadius, -half], [radius * .86, -half], [radius * .97, -half * .83],
-            [radius, -half * .54], [radius, half * .54], [radius * .97, half * .83],
-            [radius * .86, half], [rimRadius, half]
-          ].map(([r, z]) => new THREE.Vector2(r, z));
-          const tread = new THREE.LatheGeometry(tireProfile, 96).rotateX(Math.PI / 2);
-          const brakeDisc = new THREE.CylinderGeometry(rimRadius * .74, rimRadius * .74, width * .52, 64).rotateX(Math.PI / 2);
-          const tireLines = [];
-          const wheelLines = [];
-          const ringPoint = (r, angle, z) => [Math.cos(angle) * r, Math.sin(angle) * r, z];
-          const circle = (lines, r, z) => stroke(lines, Array.from({ length: 96 }, (_, i) => ringPoint(r, i * Math.PI * 2 / 96, z)), true);
-          for (const side of [-1, 1]) {
-            circle(tireLines, radius * .86, side * (half + .002));
-            circle(tireLines, radius * .97, side * half * .84);
-            circle(tireLines, radius, side * half * .54);
-            const z = side * (half + .012);
-            circle(wheelLines, rimRadius, z);
-            circle(wheelLines, rimRadius * .87, z);
-            circle(wheelLines, rimRadius * .29, z);
-            circle(wheelLines, rimRadius * .13, z);
-            for (let spoke = 0; spoke < 10; spoke++) {
-              const angle = spoke * Math.PI / 5;
-              const stem = ringPoint(rimRadius * .55, angle + .075, z);
-              stroke(wheelLines, [ringPoint(rimRadius * .27, angle, z), stem,
-                ringPoint(rimRadius * .87, angle - .08, z)]);
-              wheelLines.push(...stem, ...ringPoint(rimRadius * .87, angle + .16, z));
-            }
-          }
-          const tireEdges = lineGeometry(tireLines);
-          const spokes = lineGeometry(wheelLines);
-          for (const side of [-1, 1]) {
-            const wheel = new THREE.Group();
-            wheel.position.set(axle, radius, side * track);
-            wheel.add(new THREE.Mesh(tread, tireMaterial), new THREE.Mesh(brakeDisc, tireMaterial),
-              new THREE.LineSegments(tireEdges, tireLineMaterial));
-            const rim = new THREE.LineSegments(spokes, rimMaterial);
-            wheel.add(rim);
-            detail.add(wheel);
-            wheels.push({ rim, radius });
-
-            const pickup = [axle, radius, side * (track - half)];
-            stroke(outline, [[axle - .49, .25, side * .32], pickup, [axle + .43, .30, side * .37]]);
-            stroke(outline, [[axle - .36, .65, side * .39], pickup, [axle + .36, .69, side * .38]]);
-            stroke(outline, [pickup, [axle + .19, .77, side * .47]]);
-          }
-        }
-
-        for (const [faces, material] of [[bodyFaces, bodyMaterial], [aeroFaces, aeroMaterial]]) {
-          detail.add(new THREE.Mesh(lineGeometry(faces), material));
-        }
-
-        return { outline, detail, wheels, finishes, bodyMaterial, aeroMaterial, tireLineMaterial, rimMaterial };
-      }
 
       function makeTruss() {
         const vertices = [];
@@ -1594,13 +1391,13 @@
         return vertices;
       }
 
-      const chassis = makeChassis();
-      const outlines = { cfd: chassis.outline, structures: makeTruss(), propulsion: makeRotor() };
-      const modelNames = { cfd: 'Aero Chassis // Ground-Effect Vortex', structures: 'Structural Truss', propulsion: 'Propulsion Rotor' };
+      const outlines = { cfd: [], structures: makeTruss(), propulsion: makeRotor() };
+      const modelNames = { cfd: '2026 Mercedes W17', structures: 'Structural Truss', propulsion: 'Propulsion Rotor' };
       const length = Math.max(...Object.values(outlines).map(outline => outline.length));
       const targets = Object.fromEntries(Object.entries(outlines).map(([category, outline]) => {
         const values = new Float32Array(length);
         values.set(outline);
+        if (!outline.length) return [category, values];
         // Unused segments collapse onto existing points so each mesh shares one buffer.
         for (let offset = outline.length; offset < length; offset += 6) {
           const point = offset % outline.length;
@@ -1617,7 +1414,7 @@
       wireGeometry.setDrawRange(0, outlines[category].length / 3);
       const wireframe = new THREE.LineSegments(wireGeometry, wireMaterial);
       wireframe.frustumCulled = false;
-      model.add(chassis.detail, wireframe);
+      model.add(wireframe);
       wireframe.renderOrder = 2;
 
 
@@ -1683,30 +1480,64 @@
         }
       }
 
-      const streamEdges = [];
-      const ribbonFaces = [];
-      for (const path of streamlines) {
-        path.arcLengthDivisions = 240;
-        const points = path.getPoints(120).map(point => point.toArray());
-        stroke(streamEdges, points);
-        for (let i = 1; i < points.length; i++) {
-          const a = points[i - 1];
-          const b = points[i];
-          const width = .030;
-          quad(ribbonFaces, a, b, [b[0], b[1] + width, b[2] + width * .35],
-            [a[0], a[1] + width, a[2] + width * .35]);
-        }
-      }
-      const ribbonMaterial = new THREE.MeshBasicMaterial({
-        transparent: true, opacity: .071, side: THREE.DoubleSide, depthWrite: false
-      });
-      flow.add(new THREE.Mesh(lineGeometry(ribbonFaces), ribbonMaterial));
-      flow.add(new THREE.LineSegments(lineGeometry(streamEdges), flowMaterial));
 
       const pulsesPerPath = 3;
-      const pulseCount = streamlines.length * pulsesPerPath;
+      const streamLengths = streamlines.map(path => {
+        path.arcLengthDivisions = 280;
+        return path.getLength();
+      });
+      const tubes = streamlines.map((path, lane) => {
+        const radius = lane % 11 < 5 ? .021 : .014;
+        const tube = new THREE.TubeGeometry(path, 140, radius, 6, false);
+        const count = tube.attributes.position.count;
+        const phase = (lane * .61803 % 1) * pulsesPerPath;
+        tube.setAttribute('phase', new THREE.BufferAttribute(new Float32Array(count).fill(phase), 1));
+        tube.setAttribute('rate', new THREE.BufferAttribute(new Float32Array(count).fill(pulsesPerPath / streamLengths[lane]), 1));
+        return tube;
+      });
+      const flowGeometry = mergeGeometries(tubes);
+      tubes.forEach(tube => tube.dispose());
+      const tubeMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          ink: { value: new THREE.Color() },
+          core: { value: new THREE.Color() },
+          travel: { value: 0 },
+          opacity: { value: .8 }
+        },
+        transparent: true,
+        depthWrite: false,
+        vertexShader: [
+          'attribute float phase;',
+          'attribute float rate;',
+          'uniform float travel;',
+          'varying float track;',
+          'varying float u;',
+          'void main() {',
+          '  u = uv.x;',
+          '  track = u * 3.0 - travel * rate - phase;',
+          '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform vec3 ink;',
+          'uniform vec3 core;',
+          'uniform float opacity;',
+          'varying float track;',
+          'varying float u;',
+          'void main() {',
+          '  float wave = fract(track);',
+          '  float pulse = 1.0 - smoothstep(0.0, 0.19, min(wave, 1.0 - wave));',
+          '  float ends = smoothstep(0.0, 0.09, u) * smoothstep(0.0, 0.07, 1.0 - u);',
+          '  gl_FragColor = vec4(mix(ink, core, pulse), opacity * ends * mix(0.44, 0.94, pulse));',
+          '  #include <colorspace_fragment>',
+          '}'
+        ].join('\n')
+      });
+      flow.add(new THREE.Mesh(flowGeometry, tubeMaterial));
+
+      const pulseCount = streamlines.length * pulsesPerPath * 2;
       const pulsePositions = new THREE.BufferAttribute(new Float32Array(pulseCount * 3), 3).setUsage(THREE.DynamicDrawUsage);
-      const pulseSizes = Float32Array.from({ length: pulseCount }, (_, index) => .65 + (index % 5) * .13);
+      const pulseSizes = Float32Array.from({ length: pulseCount }, (_, index) => index % 2 ? .37 : .62 + (index % 5) * .10);
       const pulseGeometry = new THREE.BufferGeometry()
         .setAttribute('position', pulsePositions)
         .setAttribute('pulseSize', new THREE.BufferAttribute(pulseSizes, 1));
@@ -1722,9 +1553,11 @@
         vertexShader: [
           'attribute float pulseSize;',
           'uniform float ratio;',
+          'varying float intensity;',
           'void main() {',
           '  vec4 view = modelViewMatrix * vec4(position, 1.0);',
-          '  gl_PointSize = 15.0 * ratio * pulseSize * clamp(7.0 / max(1.0, -view.z), 0.55, 1.45);',
+          '  intensity = smoothstep(0.19, 0.63, pulseSize);',
+          '  gl_PointSize = 13.0 * ratio * pulseSize * clamp(7.0 / max(1.0, -view.z), 0.55, 1.45);',
           '  gl_Position = projectionMatrix * view;',
           '}'
         ].join('\n'),
@@ -1732,11 +1565,12 @@
           'uniform vec3 ink;',
           'uniform vec3 core;',
           'uniform float strength;',
+          'varying float intensity;',
           'void main() {',
           '  float r = length(gl_PointCoord - 0.5) * 2.0;',
           '  float halo = 1.0 - smoothstep(0.11, 1.0, r);',
           '  float center = 1.0 - smoothstep(0.06, 0.39, r);',
-          '  gl_FragColor = vec4(mix(ink, core, center), max(center, halo * 0.62) * strength);',
+          '  gl_FragColor = vec4(mix(ink, core, center), max(center, halo * 0.62) * strength * intensity);',
           '  #include <colorspace_fragment>',
           '}'
         ].join('\n')
@@ -1745,13 +1579,12 @@
       pulseField.frustumCulled = false;
       pulseField.renderOrder = 3;
       flow.add(pulseField);
-      const streamLengths = streamlines.map(path => path.getLength());
       const pulsePoint = new THREE.Vector3();
 
       const flightPath = curve([[-6.78, 3.05, 5.22], [-6.55, 3.85, 6.18], [-4.32, 5.84, 6.39],
         [-.38, 7.9, 5.22], [3.64, 6.64, 4.7], [5.85, 3.25, 5.18], [7.48, 1.38, 4.48]]);
-      const targetPath = curve([[-.14, .44, 0], [-.03, .41, 0], [.08, .32, 0], [.25, .18, 0],
-        [.62, .25, 0], [.86, .35, 0], [1.25, .29, 0]]);
+      const targetPath = curve([[-.08, .05, 0], [-.03, .03, 0], [.08, .02, 0], [.25, .06, 0],
+        [.62, -.09, 0], [.86, -.14, 0], [1.25, -.30, 0]]);
       const gaze = new THREE.Vector3();
       const flight = { progress: scrollProgress };
       let flightTween;
@@ -1762,29 +1595,91 @@
       let previousTime = 0;
 
       const nightColor = new THREE.Color(0x8df1ff);
-      const dayColor = new THREE.Color(0xdbe7eb);
+      const dayColor = new THREE.Color(0x496b83);
       const dayAmbient = new THREE.Color(0x386379);
-      const nightPulse = new THREE.Color(0x12aaff);
+      const nightPulse = new THREE.Color(0x23befc);
       const dayPulse = new THREE.Color(0x58778f);
-      const dayFlow = new THREE.Color(0x516d88);
+      const dayFlow = new THREE.Color(0x496b83);
       const pulseCore = new THREE.Color(0xedfdff);
-      const blueprintBody = new THREE.Color(0x257697);
-      const renderBody = new THREE.Color(0x566d83);
-      const blueprintAero = new THREE.Color(0x1c86a2);
-      const renderAero = new THREE.Color(0x7794a9);
+      const renderCore = new THREE.Color(0x9ab8c9);
+      const blueprintRim = new THREE.Color(0x89e4ff);
+      const renderRim = new THREE.Color(0xf5f6ff);
       let blend = themeRoot.dataset.theme === 'light' ? 1 : 0;
-      let shellOpacity = category === 'cfd' ? 1 : 0;
+      let shellOpacity = 0;
+      let vehicleSize;
+      let vehicleScale = 1;
+      let vehicleState = 'loading';
+      const contourMaterial = new THREE.LineBasicMaterial({ color: 0xa5d9ef, transparent: true, opacity: .17, depthWrite: false });
+      const sceneCaption = $('#scene-caption');
+      const sceneModel = $('#scene-model');
 
       const orbit = { pitch: .22, yaw: -.55 };
       const spin = { pitch: 0, yaw: 0 };
       let drag;
-      model.position.y = -.20;
       model.rotation.set(orbit.pitch, orbit.yaw, 0);
+      const homeRotation = model.quaternion.clone();
+      const fitCamera = new THREE.PerspectiveCamera();
+      const corner = new THREE.Vector3();
+
+      function updateSceneLabel() {
+        const showVehicle = category === 'cfd';
+        sceneModel.textContent = modelNames[category];
+        sceneLoading.hidden = !showVehicle || vehicleState === 'ready';
+        sceneCaption.hidden = showVehicle && vehicleState !== 'ready';
+      }
+
+      async function loadW17() {
+        const modelFolder = 'assets/2026-mercedes-w17/';
+        try {
+          const loader = new GLTFLoader();
+          loader.setResourcePath(modelFolder + 'textures/');
+          const gltf = await loader.loadAsync(modelFolder + 'source/f1_2026_w17.glb', event => {
+            if (event.lengthComputable && event.total) {
+              sceneLoadingProgress.textContent = ' ' + Math.round(event.loaded / event.total * 100) + '%';
+            }
+          });
+          const car = new THREE.Group();
+          // The exported car faces +Z. Align it with the tunnel's -X inlet.
+          car.rotation.y = -Math.PI / 2;
+          car.add(gltf.scene);
+          const bounds = new THREE.Box3().setFromObject(car, true);
+          if (bounds.isEmpty()) throw new Error('The W17 model has no renderable bounds');
+          vehicleSize = bounds.getSize(new THREE.Vector3());
+          vehicleScale = 6.96 / vehicleSize.x;
+          car.position.sub(bounds.getCenter(new THREE.Vector3()));
+          vehicleSize.multiplyScalar(vehicleScale);
+
+          const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+          gltf.scene.traverse(mesh => {
+            if (!mesh.isMesh) return;
+            const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+            for (const material of materials) {
+              for (const map of [material.map, material.normalMap, material.roughnessMap, material.metalnessMap]) {
+                if (map) map.anisotropy = anisotropy;
+              }
+            }
+            if (materials.some(material => /^mercedes_paint2?\./i.test(material.name))) {
+              const edges = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 22), contourMaterial);
+              mesh.add(edges);
+            }
+          });
+          w17.add(car);
+          vehicleState = 'ready';
+          sceneLoadingProgress.textContent = '';
+          resizeAirflow();
+        } catch {
+          vehicleState = 'error';
+          sceneLoadingLabel.textContent = 'W17 model unavailable';
+          sceneLoadingProgress.textContent = '';
+        }
+        updateSceneLabel();
+        wakeAirflow();
+      }
 
       function setSceneCategory(next) {
         if (next === category) return;
         category = next;
-        $('#scene-model').textContent = modelNames[category];
+        updateSceneLabel();
         source.set(wire.array);
         destination = targets[category];
         wireGeometry.setDrawRange(0, wire.count);
@@ -1814,14 +1709,13 @@
         previousTime = time;
         blend = moving ? damp(blend, targetBlend, 5, delta) : targetBlend;
         wireMaterial.color.copy(nightColor).lerp(dayColor, blend).lerp(dayAmbient, blend * ambient);
-        chassis.bodyMaterial.color.copy(blueprintBody).lerp(renderBody, blend);
-        chassis.aeroMaterial.color.copy(blueprintAero).lerp(renderAero, blend);
-        chassis.tireLineMaterial.color.copy(chassis.bodyMaterial.color).lerp(wireMaterial.color, .28);
-        chassis.rimMaterial.color.copy(wireMaterial.color);
-        flowMaterial.color.copy(nightColor).lerp(dayFlow, blend).lerp(dayAmbient, blend * ambient);
-        ribbonMaterial.color.copy(flowMaterial.color);
+        rimLight.color.copy(blueprintRim).lerp(renderRim, blend);
+        rimLight.intensity = 2.75 - blend * .40;
+        contourMaterial.opacity = .21 - blend * .16;
+        tubeMaterial.uniforms.ink.value.copy(nightPulse).lerp(dayFlow, blend);
+        tubeMaterial.uniforms.core.value.copy(pulseCore).lerp(renderCore, blend * .72);
         pulseMaterial.uniforms.ink.value.copy(nightPulse).lerp(dayPulse, blend);
-        pulseMaterial.uniforms.core.value.copy(pulseCore).lerp(renderAero, blend * .4);
+        pulseMaterial.uniforms.core.value.copy(pulseCore).lerp(renderCore, blend * .65);
 
         if (!flightTween && moving) flight.progress = damp(flight.progress, scrollProgress, 4, delta);
         const progress = moving ? clamp(flight.progress, 0, 1) : 0;
@@ -1859,22 +1753,25 @@
           }
         }
 
-        const shellTarget = category === 'cfd' && (!moving || !morphStart || time - morphStart > 490) ? 1 : 0;
+        const shellTarget = category === 'cfd' && vehicleState === 'ready' && (!moving || !morphStart || time - morphStart > 420) ? 1 : 0;
         shellOpacity = moving ? damp(shellOpacity, shellTarget, 10, delta) : shellTarget;
-        chassis.detail.visible = shellOpacity > .01;
-        for (const { material, opacity } of chassis.finishes) material.opacity = opacity * shellOpacity;
-        flowMaterial.opacity = .10 + shellOpacity * .19;
-        ribbonMaterial.opacity = .018 + shellOpacity * .052;
-        pulseMaterial.uniforms.strength.value = .24 + shellOpacity * .66;
+        w17.visible = category === 'cfd' && shellOpacity > .01;
+        w17.scale.setScalar(vehicleScale * (.93 + .07 * shellOpacity));
+        tubeMaterial.uniforms.opacity.value = (.22 + shellOpacity * .52) * (1 - blend * .48);
+        pulseMaterial.uniforms.strength.value = (.29 + shellOpacity * .59) * (1 - blend * .38);
 
         if (moving) flowTravel += delta * simulatedSpeed(progress) * .135;
-        for (const { rim, radius } of chassis.wheels) rim.rotation.z = (flowTravel / radius) % (2 * Math.PI);
+        tubeMaterial.uniforms.travel.value = flowTravel;
         for (let lane = 0; lane < streamlines.length; lane++) {
           const distance = flowTravel / streamLengths[lane];
           for (let pulse = 0; pulse < pulsesPerPath; pulse++) {
             const offset = lane * .61803 + pulse / pulsesPerPath;
-            streamlines[lane].getPointAt((distance + offset) % 1, pulsePoint);
-            pulsePositions.setXYZ(lane * pulsesPerPath + pulse, pulsePoint.x, pulsePoint.y, pulsePoint.z);
+            const head = (distance + offset) % 1;
+            const index = (lane * pulsesPerPath + pulse) * 2;
+            streamlines[lane].getPointAt(head, pulsePoint);
+            pulsePositions.setXYZ(index, pulsePoint.x, pulsePoint.y, pulsePoint.z);
+            streamlines[lane].getPointAt((head + .985) % 1, pulsePoint);
+            pulsePositions.setXYZ(index + 1, pulsePoint.x, pulsePoint.y, pulsePoint.z);
           }
         }
         pulsePositions.needsUpdate = true;
@@ -1949,6 +1846,40 @@
         wakeAirflow();
       });
 
+      function fitVehicle(width, height) {
+        if (!vehicleSize) return Math.min(.98, .17 + camera.aspect * .68);
+        fitCamera.copy(camera);
+        flightPath.getPoint(0, fitCamera.position);
+        fitCamera.lookAt(targetPath.getPoint(0));
+        fitCamera.updateMatrixWorld();
+        const targetWidth = 2 * .68 * hero.clientWidth / width;
+        const targetHeight = 2 * .58 * Math.min(1, hero.clientHeight / height);
+        let min = .1;
+        let max = 1.65;
+        for (let iteration = 0; iteration < 12; iteration++) {
+          const scale = (min + max) / 2;
+          let left = Infinity;
+          let right = -Infinity;
+          let top = -Infinity;
+          let bottom = Infinity;
+          for (const x of [-.5, .5]) {
+            for (const y of [-.5, .5]) {
+              for (const z of [-.5, .5]) {
+                corner.set(x * vehicleSize.x, y * vehicleSize.y, z * vehicleSize.z)
+                  .applyQuaternion(homeRotation).multiplyScalar(scale).project(fitCamera);
+                left = Math.min(left, corner.x);
+                right = Math.max(right, corner.x);
+                top = Math.max(top, corner.y);
+                bottom = Math.min(bottom, corner.y);
+              }
+            }
+          }
+          if (right - left <= targetWidth && top - bottom <= targetHeight) min = scale;
+          else max = scale;
+        }
+        return min;
+      }
+
       function resizeAirflow() {
         const width = airflowCanvas.clientWidth;
         const height = airflowCanvas.clientHeight;
@@ -1956,7 +1887,7 @@
         camera.aspect = width / height;
         camera.fov = camera.aspect < .8 ? 58 : 40;
         camera.updateProjectionMatrix();
-        model.scale.setScalar(Math.min(.98, .17 + camera.aspect * .68));
+        model.scale.setScalar(fitVehicle(width, height));
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height, false);
         pulseMaterial.uniforms.ratio.value = renderer.getPixelRatio();
@@ -1970,9 +1901,7 @@
       }
 
       airflowCanvas.hidden = false;
-      const sceneCaption = $('#scene-caption');
-      $('#scene-model').textContent = modelNames[category];
-      sceneCaption.hidden = false;
+      updateSceneLabel();
       hero.classList.add('is-inspectable');
       hero.tabIndex = 0;
       hero.setAttribute('aria-describedby', 'inspection-hint');
@@ -1986,7 +1915,7 @@
       });
       airflowCanvas.addEventListener('webglcontextrestored', () => {
         airflowCanvas.hidden = false;
-        sceneCaption.hidden = false;
+        updateSceneLabel();
         hero.classList.add('is-inspectable');
         hero.tabIndex = 0;
         resizeAirflow();
@@ -1997,6 +1926,7 @@
       window.addEventListener('resize', resizeAirflow);
       configureFlight();
       watchPixelRatio();
+      loadW17();
     }
   </script>
 </body>
