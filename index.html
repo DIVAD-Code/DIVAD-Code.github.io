@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Mechanical &amp; Aeronautical Engineering student at the University of Pretoria. Portfolio in aerodynamics, CAD modeling, propulsion, and structural systems.">
   <meta name="theme-color" content="#0B0D10">
-  <title>DIVAD-CODE &mdash; Mechanical &amp; Aeronautical Engineering</title>
+  <title>Toluwani Jegede &mdash; Mechanical &amp; Aeronautical Engineering</title>
   <script>
     const themeRoot = document.documentElement;
     const themeStorageKey = 'divad-code-theme';
@@ -75,7 +75,7 @@
     html.lenis, html.lenis body { height: auto; }
     .lenis.lenis-smooth { scroll-behavior: auto !important; }
     .lenis.lenis-stopped { overflow: clip; }
-    body { margin: 0; padding-top: 1.5rem; background: var(--paper); color: var(--ink); font: 400 1rem/1.55 var(--body); transition: var(--theme-transition); }
+    body { isolation: isolate; margin: 0; padding-top: 1.5rem; background: var(--paper); color: var(--ink); font: 400 1rem/1.55 var(--body); transition: var(--theme-transition); }
     h1, h2, h3, p, figure, dl, dd { margin: 0; }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; cursor: pointer; }
@@ -93,13 +93,12 @@
 
     .footer-strip { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .brand { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; font-size: .82rem; font-weight: 800; letter-spacing: .115em; white-space: nowrap; }
-    .brand-mark { display: grid; width: 26px; height: 26px; place-items: center; border-radius: 6px; background: var(--orange); color: var(--on-accent); }
-    .brand-mark .icon { width: 17px; height: 17px; stroke-width: 1.8; }
-
-    .showcase { --showcase-gutter: clamp(16px, 2.3vw, 36px); overflow: clip; border: 1px solid var(--frame-line); border-radius: var(--radius); background: var(--schematic-surface); }
-    .hero { position: relative; isolation: isolate; container-type: inline-size; display: flex; min-height: clamp(540px, 41vw, 620px); flex-direction: column; padding: var(--showcase-gutter) var(--showcase-gutter) calc(var(--showcase-gutter) + 15px); background: #172126; color: #fffdfa; }
+    .showcase { --showcase-gutter: clamp(16px, 2.3vw, 36px); overflow: clip; border: 1px solid var(--frame-line); border-radius: var(--radius); }
+    .hero { position: relative; display: flex; min-height: max(540px, calc(100svh - 3rem)); flex-direction: column; padding: var(--showcase-gutter) var(--showcase-gutter) calc(var(--showcase-gutter) + 22px); color: #fffdfa; touch-action: pan-y; }
+    .hero.is-inspectable { cursor: grab; }
+    .hero.is-dragging { cursor: grabbing; user-select: none; }
     .hero-visual, .hero-image { position: absolute; inset: 0; }
-    .hero-visual { z-index: -1; }
+    .hero-visual { z-index: -1; background: #172126; }
     .hero-image {
       background-image: var(--grade), var(--photo), var(--backdrop);
       background-position: center;
@@ -119,18 +118,19 @@
       transition: opacity var(--mode-duration) ease;
     }
     :root[data-theme="light"] .hero-image.day { opacity: 1; }
-    .airflow-canvas { position: absolute; inset: 0; height: 100%; pointer-events: none; }
-    .hero-hud { --hud-inset: clamp(7px, 1vw, 14px); position: absolute; inset: var(--hud-inset); z-index: -1; border: 1px solid #bdebf024; color: #d3f2f5; pointer-events: none; }
+    .airflow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .hero-hud { --hud-inset: clamp(7px, 1vw, 14px); position: absolute; inset: var(--hud-inset); z-index: 1; border: 1px solid #bdebf024; color: #d3f2f5; pointer-events: none; }
     .hud-corner { position: absolute; width: 9px; height: 9px; display: grid; place-items: center; color: #b8eef4; font: 13px/9px var(--mono); }
     .hud-corner::before { content: '+'; }
     .hud-corner:nth-child(1) { top: -5px; left: -5px; }
     .hud-corner:nth-child(2) { top: -5px; right: -5px; }
     .hud-corner:nth-child(3) { bottom: -5px; left: -5px; }
     .hud-corner:nth-child(4) { bottom: -5px; right: -5px; }
-    .hud-readout { position: absolute; right: 8px; bottom: 0; left: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; transform: translateY(50%); font-size: clamp(.53rem, 1.05vw, .65rem); font-variant-numeric: tabular-nums; }
-    .hud-readout span { padding: 1px 4px; background: #10191de0; white-space: nowrap; }
+    .hud-readout { position: absolute; right: 8px; bottom: 0; left: 8px; display: grid; grid-template-columns: repeat(4, auto); align-items: center; justify-content: space-between; gap: 2px 6px; transform: translateY(50%); font-size: clamp(.53rem, 1.05vw, .65rem); font-variant-numeric: tabular-nums; }
+    .hud-readout span { justify-self: start; padding: 1px 4px; background: #10191de0; white-space: nowrap; }
+    .hud-readout span:last-child { justify-self: end; }
     .hero.is-switching .hud-readout { visibility: hidden; }
-    .hero-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
+    .hero-top { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
     .hero-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px; border: 1px solid #ffffff45; border-radius: 999px; background: #10181c80; backdrop-filter: blur(16px); }
     .hero-nav a { display: grid; min-height: 44px; place-items: center; padding: 0 clamp(9px, 1.4vw, 20px); border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
     .hero-nav a:first-child { background: #fffdfa; color: var(--on-accent); }
@@ -143,26 +143,23 @@
     .roll-letter span + span { position: absolute; top: 100%; left: 0; }
     .roll-link:focus-visible .roll-letter span { transform: translateY(-100%); }
     @media (hover: hover) { .roll-link:hover .roll-letter span { transform: translateY(-100%); } }
-    .hero-main { margin-top: clamp(27px, 3vw, 49px); overflow-x: clip; }
-    .hero-main, .hero-caption { transition: opacity .3s ease, translate .38s ease; }
-    .hero.is-switching .hero-main { opacity: 0; translate: 0 10px; }
-    .hero.is-switching .hero-caption { opacity: .2; translate: 0 5px; }
-    .hero-title { width: max-content; font: 400 clamp(5rem, 14.8cqw, 28rem)/.82 'Bebas Neue', 'Arial Narrow', Impact, sans-serif; letter-spacing: -.018em; text-shadow: 0 4px 32px #0a111650; transform-origin: left center; }
-    .hero-bottom { position: relative; z-index: 1; display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: clamp(28px, 4vw, 60px); }
+    .scene-caption { position: relative; z-index: 1; align-self: flex-start; margin-top: 12px; padding: 5px 8px; border: 1px solid #bdebf024; border-radius: 5px; background: #10191de0; color: #d3f2f5; pointer-events: none; }
+    .hero-bottom { position: relative; z-index: 2; display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: clamp(72px, 16vh, 210px); }
     .hero-caption { display: grid; gap: 10px; max-width: 645px; }
     .profile-badge { display: inline-flex; justify-self: start; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #ffffff45; border-radius: 999px; background: #14191da6; }
-    .hero-caption p { font-size: clamp(.88rem, 1.32vw, 1.12rem); line-height: 1.45; }
+    .hero-caption p { font-size: clamp(.88rem, 1.32vw, 1.12rem); line-height: 1.45; text-shadow: 0 1px 8px #080c10; }
     .hero-controls { display: grid; flex: none; justify-items: center; gap: 6px; }
     .mode-toggle { display: grid; place-items: center; width: 49px; height: 49px; padding: 0; border: 1px solid #ffffff70; border-radius: 50%; background: #121a21ba; color: #fff; backdrop-filter: blur(14px); transition: background .2s, color .2s; }
     .mode-toggle:hover, :root[data-theme="light"] .mode-toggle { background: #fffdfa; color: var(--on-accent); }
     .mode-toggle .sun, :root[data-theme="light"] .mode-toggle .moon { display: none; }
     :root[data-theme="light"] .mode-toggle .sun { display: block; }
     .mode-label { font-size: .61rem; }
-    .mode-progress { position: absolute; right: 0; bottom: 0; left: 0; z-index: 2; height: 3px; background: #ffffff38; opacity: 0; pointer-events: none; transition: opacity .18s; }
+    .mode-progress { position: absolute; right: 0; bottom: 0; left: 0; z-index: 3; height: 3px; background: #ffffff38; opacity: 0; pointer-events: none; transition: opacity .18s; }
     .mode-progress.is-visible { opacity: 1; transition: none; }
     .mode-percent { position: absolute; right: var(--showcase-gutter); bottom: 8px; min-width: 4ch; text-align: right; }
     .mode-progress-fill { height: 100%; background: var(--orange); transform: scaleX(0); transform-origin: left; }
 
+    .dashboard, .section, .footer-strip { position: relative; z-index: 1; }
     .dashboard { display: grid; grid-template-columns: 1fr 1.15fr; }
     .dashboard:focus-visible { outline-offset: -4px; }
     .schematic, .telemetry { min-width: 0; padding: clamp(16px, 2.2vw, 32px) var(--showcase-gutter); }
@@ -185,7 +182,7 @@
     .schematic-stage canvas, .schematic-image { position: absolute; inset: 0; width: 100%; height: 100%; }
     .schematic-image { padding: 8px; object-fit: contain; }
     .schematic-stage .schematic-outgoing { z-index: 1; background: #111b1d; pointer-events: none; }
-    .schematic-scan { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, transparent 49%, #b7f8ffdc 50%, #8cf5ff22 51%, transparent 60%); }
+    .schematic-scan { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, transparent 49%, #b7f8ffdc 50%, #8cf5ff22 51%, transparent 60%); }
     .schematic-stage::after { z-index: 3; }
     .schematic-caption { margin-top: 9px; color: var(--blue); }
     .schematic-caption span:last-child { text-align: right; }
@@ -260,10 +257,10 @@
     .lab-list { display: grid; margin: 0; padding: 0; list-style: none; }
     .lab-item { display: grid; gap: 9px; padding: 17px 0; border-top: 1px solid var(--line); }
     .lab-item:last-child { padding-bottom: 0; }
-    .lab-item-top, .lab-item-bottom { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-    .lab-item h3 { font: 700 1.65rem/1 var(--display); }
+    .lab-item-title { font: 700 1.65rem/1 var(--display); }
     .lab-item p { color: var(--muted); font-size: .82rem; }
     .lab-status { color: var(--accent-text); text-align: right; }
+    .lab-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
     .lab progress { width: 100%; height: 5px; overflow: hidden; border: 0; border-radius: 100px; appearance: none; background: var(--progress-track); color: var(--progress-fill); }
     .lab progress::-webkit-progress-bar { background: var(--progress-track); }
     .lab progress::-webkit-progress-value { border-radius: 100px; background: var(--progress-fill); }
@@ -274,7 +271,16 @@
     .module-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; border: 1px solid var(--line); background: var(--line); list-style: none; }
     .module-card { display: grid; align-content: start; gap: 10px; min-width: 0; padding: clamp(14px, 2vw, 28px); background: var(--surface); }
     .module-code { color: var(--accent-text); }
-    .module-card h4 { margin: 0; font: 700 clamp(1.3rem, 2.3vw, 2.1rem)/1 var(--display); overflow-wrap: anywhere; }
+    .module-title { font: 700 clamp(1.3rem, 2.3vw, 2.1rem)/1 var(--display); overflow-wrap: anywhere; }
+    .disclosure-summary { display: grid; min-height: 44px; align-items: center; gap: 6px 10px; cursor: pointer; list-style: none; }
+    .disclosure-summary::-webkit-details-marker { display: none; }
+    .disclosure-summary::after { grid-column: -2; grid-row: 1; place-self: center; width: 12px; height: 12px; background: linear-gradient(currentColor, currentColor) center / 12px 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 12px no-repeat; content: ''; }
+    details[open] > .disclosure-summary::after { background-size: 12px 1px, 1px 0; }
+    .lab-summary { grid-template-columns: minmax(0, 1fr) auto 16px; }
+    .module-summary { grid-template-columns: minmax(0, 1fr) 16px; }
+    .module-summary .module-title { grid-column: 1 / -1; }
+    .disclosure-summary:hover { color: var(--accent-text); }
+    .lab-item .disclosure-notes, .module-card .disclosure-notes { margin-top: 6px; color: var(--muted); font-size: .82rem; }
 
     .media-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
     .media-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
@@ -317,7 +323,7 @@
     .showcase, .schematic, .telemetry, .project-link, .lab, .media-card, .contact, .player-dialog, .play-icon,
     .indexed-section, .section-body, .metric, .telemetry-bottom, .project-preview, .lab-item, .lab progress,
     .eyebrow, .section-index, .metric dt, .metric dt .icon, .metric-detail, .slide-position, .project-copy p,
-    .lab-intro > p:last-child, .lab-item p, .lab-status, .media-copy .mono, .media-copy p:last-child,
+    .lab-intro > p:last-child, .lab-item p, .lab-status, .module-card .disclosure-notes, .media-copy .mono, .media-copy p:last-child,
     .contact p:last-child, .modules, .module-grid, .module-card, .module-code,
     .footer-strip > a:last-child, .player-source { transition: var(--theme-transition); }
 
@@ -340,8 +346,7 @@
       :root { --radius: 18px; }
       body { padding-top: .875rem; }
       .wrap { max-width: calc(100% - 1.75rem); }
-      .hero { min-height: 440px; }
-      .hero-main { margin-top: 30px; }
+      .hero { min-height: max(470px, calc(100svh - 1.75rem)); }
       .dashboard { grid-template-columns: minmax(0, 1fr); }
       .schematic { min-height: 236px; }
       .metric dt { min-height: 0; }
@@ -364,9 +369,9 @@
       .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
       .hero-actions .action-pill { padding-inline: 8px; }
       .hero-actions .email-actions .action-pill { flex: 1; }
-      .hero-bottom { padding-top: 44px; }
-      .hero-main { margin-top: 32px; }
-      .hero-title { font-size: min(5rem, 26cqw); }
+      .hero { padding-bottom: calc(var(--showcase-gutter) + 28px); }
+      .hud-readout { bottom: 2px; grid-template-columns: repeat(2, auto); transform: none; }
+      .hero-bottom { padding-top: 90px; }
       .profile-badge { font-size: .62rem; }
       .mode-toggle { width: 44px; height: 44px; }
       .mode-label { font-size: .56rem; }
@@ -409,17 +414,22 @@
 
 
   <main class="wrap" id="main">
+    <h1 class="visually-hidden">Toluwani Jegede</h1>
     <div class="showcase" id="top">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero" aria-label="Interactive aerodynamic viewport">
         <div class="hero-visual" aria-hidden="true">
           <!-- REPLACE IMAGE HERE - hero images are set in the CSS above. -->
           <div class="hero-image night"></div>
           <div class="hero-image day"></div>
-          <canvas class="airflow-canvas" id="airflow-canvas" hidden></canvas>
         </div>
         <div class="hero-hud" aria-hidden="true">
           <i class="hud-corner"></i><i class="hud-corner"></i><i class="hud-corner"></i><i class="hud-corner"></i>
-          <div class="hud-readout"><span id="cursor-coordinate">X 000 / Y 000</span><span id="scroll-coordinate">ALT / SCROLL 00%</span></div>
+          <div class="hud-readout" title="Simulated telemetry">
+            <span id="cursor-coordinate">X 000 / Y 000</span>
+            <span id="velocity-coordinate">MACH / VELOCITY 0.12 / 41 M/S</span>
+            <span id="pitch-coordinate">AOA / PITCH +04&deg; / +04&deg;</span>
+            <span id="scroll-coordinate">ALT / SCROLL 00%</span>
+          </div>
         </div>
 
         <div class="hero-top">
@@ -440,7 +450,7 @@
           </div>
         </div>
 
-        <div class="hero-main"><h1 class="hero-title" id="hero-title">DIVAD-CODE</h1></div>
+        <p class="scene-caption mono" id="scene-caption" hidden><span id="scene-model">Airfoil Wing</span><span id="inspection-hint"> &middot; Drag to inspect<span class="visually-hidden"> or use the arrow keys when the viewport has focus.</span></span></p>
 
         <div class="hero-bottom">
           <div class="hero-caption">
@@ -453,7 +463,7 @@
               <svg class="icon moon" aria-hidden="true"><use href="#icon-moon"/></svg>
               <svg class="icon sun" aria-hidden="true"><use href="#icon-sun"/></svg>
             </button>
-            <span class="mode-label mono" id="mode-label" aria-hidden="true">Dark mode</span>
+            <span class="mode-label mono" id="mode-label" aria-hidden="true">Blueprint mode</span>
             <span class="visually-hidden" id="mode-status" role="status"></span>
           </div>
         </div>
@@ -570,30 +580,36 @@
           <!-- Example milestones and completion estimates. -->
           <ol class="lab-list">
             <li class="lab-item">
-              <div class="lab-item-top"><h3 id="lab-wing">Low-Reynolds-number wing study</h3><span class="mono lab-status">Capstone</span></div>
-              <progress value="68" max="100" aria-labelledby="lab-wing">68%</progress>
-              <div class="lab-item-bottom"><p>Checking mesh independence before comparing lift and drag with wind-tunnel data.</p><span class="mono" aria-hidden="true">68%</span></div>
+              <details class="lab-detail">
+                <summary class="disclosure-summary lab-summary"><span class="lab-item-title" id="lab-wing">Low-Reynolds-number wing study</span><span class="mono lab-status">Capstone</span></summary>
+                <p class="disclosure-notes">Checking mesh independence before comparing lift and drag with wind-tunnel data.</p>
+              </details>
+              <div class="lab-progress"><progress value="68" max="100" aria-labelledby="lab-wing">68%</progress><span class="mono" aria-hidden="true">68%</span></div>
             </li>
             <li class="lab-item">
-              <div class="lab-item-top"><h3 id="lab-balance">Wind-tunnel force balance</h3><span class="mono lab-status">Prototype</span></div>
-              <progress value="45" max="100" aria-labelledby="lab-balance">45%</progress>
-              <div class="lab-item-bottom"><p>Modeling the fixture and calibrating the load cells with known weights.</p><span class="mono" aria-hidden="true">45%</span></div>
+              <details class="lab-detail">
+                <summary class="disclosure-summary lab-summary"><span class="lab-item-title" id="lab-balance">Wind-tunnel force balance</span><span class="mono lab-status">Prototype</span></summary>
+                <p class="disclosure-notes">Modeling the fixture and calibrating the load cells with known weights.</p>
+              </details>
+              <div class="lab-progress"><progress value="45" max="100" aria-labelledby="lab-balance">45%</progress><span class="mono" aria-hidden="true">45%</span></div>
             </li>
             <li class="lab-item">
-              <div class="lab-item-top"><h3 id="lab-thrust">Electric propulsion test stand</h3><span class="mono lab-status">Lab testing</span></div>
-              <progress value="30" max="100" aria-labelledby="lab-thrust">30%</progress>
-              <div class="lab-item-bottom"><p>Verifying time alignment between thrust, RPM, voltage, and current measurements.</p><span class="mono" aria-hidden="true">30%</span></div>
+              <details class="lab-detail">
+                <summary class="disclosure-summary lab-summary"><span class="lab-item-title" id="lab-thrust">Electric propulsion test stand</span><span class="mono lab-status">Lab testing</span></summary>
+                <p class="disclosure-notes">Verifying time alignment between thrust, RPM, voltage, and current measurements.</p>
+              </details>
+              <div class="lab-progress"><progress value="30" max="100" aria-labelledby="lab-thrust">30%</progress><span class="mono" aria-hidden="true">30%</span></div>
             </li>
           </ol>
         </div>
         <section class="modules" aria-labelledby="modules-title">
           <h3 class="modules-heading" id="modules-title">University of Pretoria &mdash; Current Engineering Modules</h3>
           <ul class="module-grid">
-            <!-- PLACEHOLDER MODULES: Replace each module code and title with your current UP coursework. -->
-            <li class="module-card"><span class="module-code mono">AER</span><h4>Fluid Mechanics &amp; Aerodynamics</h4></li>
-            <li class="module-card"><span class="module-code mono">MOW</span><h4>Machine Design &amp; CAD</h4></li>
-            <li class="module-card"><span class="module-code mono">MTX</span><h4>Mechatronics &amp; Control Systems</h4></li>
-            <li class="module-card"><span class="module-code mono">MVR</span><h4>Vibration &amp; Structural Dynamics</h4></li>
+            <!-- PLACEHOLDER MODULES: Replace each code, title, and description with your current UP coursework. -->
+            <li class="module-card"><details class="module-detail"><summary class="disclosure-summary module-summary"><span class="module-code mono">AER</span><span class="module-title">Fluid Mechanics &amp; Aerodynamics</span></summary><p class="disclosure-notes">Internal and external flows, boundary layers, lift, and drag.</p></details></li>
+            <li class="module-card"><details class="module-detail"><summary class="disclosure-summary module-summary"><span class="module-code mono">MOW</span><span class="module-title">Machine Design &amp; CAD</span></summary><p class="disclosure-notes">Component sizing, tolerances, parametric assemblies, and technical drawings.</p></details></li>
+            <li class="module-card"><details class="module-detail"><summary class="disclosure-summary module-summary"><span class="module-code mono">MTX</span><span class="module-title">Mechatronics &amp; Control Systems</span></summary><p class="disclosure-notes">Sensors, actuators, dynamic models, and feedback control.</p></details></li>
+            <li class="module-card"><details class="module-detail"><summary class="disclosure-summary module-summary"><span class="module-code mono">MVR</span><span class="module-title">Vibration &amp; Structural Dynamics</span></summary><p class="disclosure-notes">Natural frequencies, damping, modal response, and vibration measurement.</p></details></li>
           </ul>
         </section>
       </div>
@@ -636,10 +652,11 @@
   </main>
 
   <footer class="wrap footer-strip">
-    <a class="brand" href="#top"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-logo"/></svg></span> DIVAD-CODE</a>
+    <a class="brand" href="#top">TJ // UP</a>
     <a class="mono" href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></a>
   </footer>
 
+  <canvas class="airflow-canvas" id="airflow-canvas" aria-hidden="true" hidden></canvas>
   <div class="copy-toast" id="email-toast" role="status" aria-atomic="true"></div>
   <div class="precision-reticle" id="precision-reticle" aria-hidden="true" hidden></div>
   <dialog class="player-dialog" id="player-dialog" aria-labelledby="player-title" data-lenis-prevent>
@@ -656,19 +673,31 @@
 
 
     const hero = $('.hero');
-    const title = $('.hero-title');
-    const titleFrame = $('.hero-main');
     const aim = { x: 0, y: 0 };
     const cursorCoordinate = $('#cursor-coordinate');
     const scrollCoordinate = $('#scroll-coordinate');
+    const velocityCoordinate = $('#velocity-coordinate');
+    const pitchCoordinate = $('#pitch-coordinate');
     let scrollProgress = 0;
     let scrollFrame = 0;
+    let updateFlightWindow;
+
+    function paintFlightTelemetry(progress, pitch) {
+      const mach = Math.max(.03, .12 + progress * .58 + aim.x * .045);
+      const angle = degrees => `${degrees >= 0 ? '+' : '\u2212'}${twoDigits(Math.abs(degrees))}\u00b0`;
+      const speed = `MACH / VELOCITY ${mach.toFixed(2)} / ${Math.round(mach * 343)} M/S`;
+      const attitude = `AOA / PITCH ${angle(Math.round(4 - aim.y * 8))} / ${angle(Math.round(pitch))}`;
+      if (velocityCoordinate.textContent !== speed) velocityCoordinate.textContent = speed;
+      if (pitchCoordinate.textContent !== attitude) pitchCoordinate.textContent = attitude;
+    }
 
     function updateScrollTelemetry() {
       scrollFrame = 0;
       const range = document.documentElement.scrollHeight - window.innerHeight;
       scrollProgress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
       scrollCoordinate.textContent = `ALT / SCROLL ${twoDigits(Math.round(scrollProgress * 100))}%`;
+      if (updateFlightWindow) updateFlightWindow();
+      else paintFlightTelemetry(scrollProgress, 4 - aim.y * 8 - scrollProgress * 9);
     }
 
     function queueScrollTelemetry() {
@@ -680,15 +709,20 @@
     queueScrollTelemetry();
 
     hero.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
       const bounds = hero.getBoundingClientRect();
-      const x = Math.round(event.clientX - bounds.left);
-      const y = Math.round(event.clientY - bounds.top);
+      const x = Math.round(Math.max(0, Math.min(bounds.width, event.clientX - bounds.left)));
+      const y = Math.round(Math.max(0, Math.min(bounds.height, event.clientY - bounds.top)));
       aim.x = (x / bounds.width - .5) * 2;
       aim.y = (y / bounds.height - .5) * 2;
       cursorCoordinate.textContent = `X ${String(x).padStart(3, '0')} / Y ${String(y).padStart(3, '0')}`;
+      if (updateFlightWindow) wakeAirflow?.();
+      else paintFlightTelemetry(scrollProgress, 4 - aim.y * 8 - scrollProgress * 9);
     }, { passive: true });
-    hero.addEventListener('pointerleave', () => { aim.x = aim.y = 0; });
+    hero.addEventListener('pointerleave', () => {
+      aim.x = aim.y = 0;
+      if (updateFlightWindow) wakeAirflow?.();
+      else paintFlightTelemetry(scrollProgress, 4 - scrollProgress * 9);
+    });
 
     for (const link of $$('.hero-nav a, .action-pill')) {
       const textNode = [...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
@@ -796,20 +830,13 @@
         reticlePosition.y = pointer.y;
         reticle.hidden = false;
       }
-      reticle.classList.toggle('is-targeting', Boolean(event.target.closest('a, button, .project-card, .schematic-stage')));
+      reticle.classList.toggle('is-targeting', Boolean(event.target.closest('a, button, summary, .project-card, .schematic-stage')));
       if (!reticleFrame) reticleFrame = requestAnimationFrame(moveReticle);
     }, { passive: true });
     document.documentElement.addEventListener('pointerleave', hideReticle);
     window.addEventListener('blur', hideReticle);
     reducedMotion.addEventListener('change', hideReticle);
     desktopPointer.addEventListener('change', hideReticle);
-
-    function fitTitle() {
-      if (title.offsetWidth) title.style.transform = 'scaleX(' + titleFrame.clientWidth / title.offsetWidth + ')';
-    }
-
-    document.fonts.ready.then(fitTitle);
-    window.addEventListener('resize', fitTitle);
 
     const modeButton = $('#mode-toggle');
     const modeLabel = $('#mode-label');
@@ -824,7 +851,7 @@
     function updateThemeToggle() {
       const dark = themeRoot.dataset.theme === 'dark';
       modeButton.setAttribute('aria-pressed', dark);
-      modeLabel.textContent = dark ? 'Dark mode' : 'Light mode';
+      modeLabel.textContent = dark ? 'Blueprint mode' : 'Render mode';
     }
 
     modeButton.addEventListener('click', () => {
@@ -988,7 +1015,7 @@
     schematicImage.addEventListener('load', syncSchematicImage);
     schematicImage.addEventListener('error', syncSchematicImage);
 
-    function transitionSchematic() {
+    function transitionSchematic(direction) {
       $$('.schematic-outgoing, .schematic-scan', stage).forEach(layer => layer.remove());
       const outgoing = (schematicImage.hidden ? canvas : schematicImage).cloneNode(false);
       outgoing.removeAttribute('id');
@@ -1002,13 +1029,13 @@
 
       outgoing.animate([
         { opacity: 1, clipPath: 'inset(0 0 0 0)' },
-        { opacity: 0, clipPath: 'inset(100% 0 0 0)' }
-      ], { duration: 450, easing: 'ease-out' }).finished.then(() => outgoing.remove()).catch(() => {});
+        { opacity: .8, clipPath: direction > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)' }
+      ], { duration: 510, easing: 'cubic-bezier(.27,.67,.23,1)' }).finished.then(() => outgoing.remove()).catch(() => {});
       scan.animate([
-        { transform: 'translateY(-51%)', opacity: 0 },
+        { transform: `translateX(${-51 * direction}%)`, opacity: 0 },
         { opacity: .85, offset: .24 },
-        { transform: 'translateY(51%)', opacity: 0 }
-      ], { duration: 560, easing: 'ease-in-out' }).finished.then(() => scan.remove()).catch(() => {});
+        { transform: `translateX(${51 * direction}%)`, opacity: 0 }
+      ], { duration: 510, easing: 'cubic-bezier(.27,.67,.23,1)' }).finished.then(() => scan.remove()).catch(() => {});
     }
 
     function updateSchematic(project) {
@@ -1088,7 +1115,8 @@
     }
 
     function showProject(nextIndex, direction = 0) {
-      if (direction && !reducedMotion.matches) transitionSchematic();
+      if (direction && !reducedMotion.matches) transitionSchematic(direction);
+      const previousIndex = index;
       index = (nextIndex + projects.length) % projects.length;
       const project = projects[index];
       $('#active-project').textContent = project.title;
@@ -1098,6 +1126,7 @@
       preview.className = `project-preview artwork-${project.category}`;
       metrics.forEach((metric, column) => setMetric(metric, project.metrics[column], direction));
       updateSchematic(project);
+      if (index !== previousIndex) hero.dispatchEvent(new CustomEvent('sceneprojectchange', { detail: project.category }));
       if (direction) $('#project-status').textContent = `${project.title}, project ${index + 1} of ${projects.length}`;
     }
 
@@ -1133,16 +1162,17 @@
       });
     }
 
+    for (const disclosure of $$('.lab-detail, .module-detail')) {
+      disclosure.addEventListener('toggle', () => {
+        window.ScrollTrigger?.refresh();
+        queueScrollTelemetry();
+      });
+    }
+
     $('#slide-controls').hidden = false;
     $('#filters').hidden = false;
     showProject(0);
-    fitTitle();
-    const resizeObserver = new ResizeObserver(() => {
-      fitTitle();
-      drawSchematic();
-    });
-    resizeObserver.observe(titleFrame);
-    resizeObserver.observe(stage);
+    new ResizeObserver(drawSchematic).observe(stage);
 
     const dialog = $('#player-dialog');
     const playerSlot = $('#player-slot');
@@ -1242,154 +1272,373 @@
       reducedMotion.addEventListener('change', configureScrollMotion);
     });
 
+
     const airflowCanvas = $('#airflow-canvas');
-    let airflowVisible = false;
-    let airflowStarted = false;
     let wakeAirflow;
-    const airflowVisibility = new IntersectionObserver(([entry]) => {
-      airflowVisible = entry.isIntersecting;
-      if (airflowVisible && !airflowStarted) {
-        airflowStarted = true;
-        startAirflow().catch(() => { airflowCanvas.hidden = true; });
-      }
+    let heroVisible = false;
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
       wakeAirflow?.();
+    }).observe(hero);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      startAirflow().catch(() => { airflowCanvas.hidden = true; });
     });
-    airflowVisibility.observe(hero);
 
     async function startAirflow() {
       const context = airflowCanvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
       if (!context) return;
       const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.179.1/build/three.module.min.js');
+      const { clamp, damp } = THREE.MathUtils;
       const renderer = new THREE.WebGLRenderer({ canvas: airflowCanvas, context });
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(40, 1, .1, 40);
-      camera.position.set(0, .3, 7.6);
-      camera.lookAt(0, 0, 0);
-      const field = new THREE.Group();
-      scene.add(field);
+      const camera = new THREE.PerspectiveCamera(42, 1, .08, 48);
+      const model = new THREE.Group();
+      const flow = new THREE.Group();
+      scene.add(model, flow);
 
-      const wingColor = new THREE.LineBasicMaterial({ transparent: true, opacity: .59 });
-      const flowColor = new THREE.LineBasicMaterial({ transparent: true, opacity: .21 });
-      const dotColor = new THREE.PointsMaterial({ size: .024, transparent: true, opacity: .7, depthWrite: false });
+      const wireMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .73, depthWrite: false });
+      const flowMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .2, depthWrite: false });
+      const dotMaterial = new THREE.PointsMaterial({ size: .031, transparent: true, opacity: .78, depthWrite: false });
 
-      function wingPoint(section, angle) {
-        const chord = .49 - .48 * Math.cos(angle);
-        const taper = 1 - Math.abs(section) * .56;
-        return [(-1.38 + 2.82 * chord) * taper + .6 * section * section,
-          .53 * Math.sin(angle) * (1 - chord) * taper + .12 * section * section, section * 1.85];
+      function makeWing() {
+        const vertices = [];
+        const chordSteps = 36;
+        const spanSteps = 16;
+        const stepSize = Math.PI * 2 / chordSteps;
+
+        function wingPoint(section, angle) {
+          const chord = .49 - .48 * Math.cos(angle);
+          const taper = 1 - Math.abs(section) * .56;
+          return [(-1.38 + 2.82 * chord) * taper + .6 * section * section,
+            .53 * Math.sin(angle) * (1 - chord) * taper + .12 * section * section, section * 2.05];
+        }
+
+        for (let row = 0; row <= spanSteps; row++) {
+          const section = row / spanSteps * 2 - 1;
+          for (let point = 0; point < chordSteps; point++) {
+            const angle = point * stepSize;
+            const start = wingPoint(section, angle);
+            vertices.push(...start, ...wingPoint(section, angle + stepSize));
+            if (row < spanSteps && point % 3 === 0) vertices.push(...start, ...wingPoint(section + 2 / spanSteps, angle));
+          }
+        }
+        return vertices;
       }
+
+      function makeTruss() {
+        const vertices = [];
+        const frames = Array.from({ length: 10 }, (_, index) => {
+          const x = index * .47 - 2.115;
+          const y = .24 + .36 * Math.sin(index / 9 * Math.PI);
+          return [[x, -.57, -.76], [x, -.57, .76], [x, y, -.58], [x, y, .58]];
+        });
+
+        frames.forEach((frame, index) => {
+          for (const [a, b] of [[0, 1], [0, 2], [1, 3], [2, 3]]) vertices.push(...frame[a], ...frame[b]);
+          const next = frames[index + 1];
+          if (!next) return;
+          for (let joint = 0; joint < frame.length; joint++) vertices.push(...frame[joint], ...next[joint]);
+          for (const [a, b] of (index % 2 ? [[0, 2], [1, 3], [2, 3], [1, 0]] : [[2, 0], [3, 1], [3, 2], [0, 1]])) {
+            vertices.push(...frame[a], ...next[b]);
+          }
+        });
+        return vertices;
+      }
+
+      function makeRotor() {
+        const vertices = [];
+        const count = 48;
+        const rings = [[1.64, -.8], [1.75, -.58], [1.75, .62], [1.62, .81], [1.52, .64], [.4, .34], [.25, .66]];
+        const step = Math.PI * 2 / count;
+        const ringPoint = (radius, depth, angle) => [radius * Math.cos(angle), radius * Math.sin(angle), depth];
+
+        rings.forEach(([radius, depth], ring) => {
+          for (let point = 0; point < count; point++) {
+            const angle = point * step;
+            const start = ringPoint(radius, depth, angle);
+            vertices.push(...start, ...ringPoint(radius, depth, angle + step));
+            if ((ring < 4 || ring === 5) && point % 3 === 0) vertices.push(...start, ...ringPoint(...rings[ring + 1], angle));
+          }
+        });
+
+        for (let blade = 0; blade < 12; blade++) {
+          const startAngle = blade * Math.PI / 6;
+          for (let section = 0; section < 8; section++) {
+            const t = section / 8;
+            const crossSection = progress => {
+              const radius = .39 + progress * 1.12;
+              const angle = startAngle + .41 * progress;
+              return [ringPoint(radius, -.15 + progress * .2, angle),
+                ringPoint(radius, .36 - progress * .39, angle + .26 - progress * .09)];
+            };
+            const [first, second] = crossSection(t);
+            const [nextFirst, nextSecond] = crossSection((section + 1) / 8);
+            vertices.push(...first, ...second, ...first, ...nextFirst, ...second, ...nextSecond);
+          }
+        }
+        return vertices;
+      }
+
+      const outlines = { cfd: makeWing(), structures: makeTruss(), propulsion: makeRotor() };
+      const modelNames = { cfd: 'Airfoil Wing', structures: 'Structural Truss', propulsion: 'Propulsion Rotor' };
+      const length = Math.max(...Object.values(outlines).map(outline => outline.length));
+      const targets = Object.fromEntries(Object.entries(outlines).map(([category, outline]) => {
+        const values = new Float32Array(length);
+        values.set(outline);
+        // Unused segments collapse onto existing points so each mesh shares one buffer.
+        for (let offset = outline.length; offset < length; offset += 6) {
+          const point = offset % outline.length;
+          for (let axis = 0; axis < 3; axis++) values[offset + axis] = values[offset + 3 + axis] = outline[point + axis];
+        }
+        return [category, values];
+      }));
+
+      let category = projects[index].category;
+      let destination = targets[category];
+      const source = new Float32Array(length);
+      const wire = new THREE.BufferAttribute(destination.slice(), 3).setUsage(THREE.DynamicDrawUsage);
+      const wireGeometry = new THREE.BufferGeometry().setAttribute('position', wire);
+      const wireframe = new THREE.LineSegments(wireGeometry, wireMaterial);
+      wireframe.frustumCulled = false;
+      model.add(wireframe);
 
       function flowPoint(x, lane, depth) {
         const distance = (x + .5) / 1.55;
-        const side = lane < 0 ? -1 : 1;
-        const lift = Math.exp(-(distance * distance)) * .35 * side;
-        const wake = Math.sin(x * 2 + depth * 1.3) * Math.max(0, x) * .025;
+        const lift = Math.exp(-(distance * distance)) * (lane < 0 ? -.39 : .39);
+        const wake = Math.sin(x * 2 + depth * 1.3) * Math.max(0, x) * .035;
         return [x, lane + lift + wake, depth + wake * 2];
       }
 
-      function addLines(vertices, material) {
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-        field.add(new THREE.LineSegments(geometry, material));
-      }
-
-      const wingVertices = [];
-      const chordSteps = 36;
-      const spanSteps = 16;
-      for (let row = 0; row <= spanSteps; row++) {
-        const section = row / spanSteps * 2 - 1;
-        for (let point = 0; point < chordSteps; point++) {
-          const angle = point / chordSteps * Math.PI * 2;
-          const start = wingPoint(section, angle);
-          wingVertices.push(...start, ...wingPoint(section, angle + Math.PI * 2 / chordSteps));
-          if (row < spanSteps && point % 3 === 0) wingVertices.push(...start, ...wingPoint(section + 2 / spanSteps, angle));
-        }
-      }
-      addLines(wingVertices, wingColor);
-
       const flowVertices = [];
-      for (let lane = 0; lane < 16; lane++) {
-        const depth = (lane % 8 - 3.5) * .56;
-        const height = lane < 8 ? -.42 : .46;
+      for (let lane = 0; lane < 18; lane++) {
+        const depth = (lane % 9 - 4) * .52;
+        const height = lane < 9 ? -.47 : .53;
         for (let point = 0; point < 34; point++) {
-          const x = point * .26 - 4.4;
-          flowVertices.push(...flowPoint(x, height, depth), ...flowPoint(x + .26, height, depth));
+          const x = point * .28 - 4.76;
+          flowVertices.push(...flowPoint(x, height, depth), ...flowPoint(x + .28, height, depth));
         }
       }
-      addLines(flowVertices, flowColor);
+      const flowGeometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(flowVertices, 3));
+      flow.add(new THREE.LineSegments(flowGeometry, flowMaterial));
 
-      const particleCount = 112;
-      const particles = new THREE.BufferAttribute(new Float32Array(particleCount * 3), 3);
-      particles.setUsage(THREE.DynamicDrawUsage);
-      const particleGeometry = new THREE.BufferGeometry();
-      particleGeometry.setAttribute('position', particles);
-      const particleCloud = new THREE.Points(particleGeometry, dotColor);
+      const particleCount = 126;
+      const particles = new THREE.BufferAttribute(new Float32Array(particleCount * 3), 3).setUsage(THREE.DynamicDrawUsage);
+      const particleGeometry = new THREE.BufferGeometry().setAttribute('position', particles);
+      const particleCloud = new THREE.Points(particleGeometry, dotMaterial);
       particleCloud.frustumCulled = false;
-      field.add(particleCloud);
+      flow.add(particleCloud);
+
+      const curve = points => new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
+      const flightPath = curve([[0, .65, 6.7], [3, 1.5, 4.65], [1.8, .55, 2.3], [.15, .17, -.14], [-1.45, -.3, -2.7], [-4.1, 1.1, -4.4], [-1, 1.6, -7.1]]);
+      const targetPath = curve([[0, 0, 0], [0, 0, 0], [-.24, -.08, -.58], [-.58, .08, -2], [-1.87, .16, -3.81], [0, .3, 0], [0, 0, 0]]);
+      const gaze = new THREE.Vector3();
+      const flight = { progress: scrollProgress };
+      let flightTween;
+      let flowTravel = 0;
+      let ambient = 0;
+      let morphStart = 0;
+      let frame = 0;
+      let previousTime = 0;
 
       const nightColor = new THREE.Color(0x8df1ff);
-      const dayColor = new THREE.Color(0xc3cbd0);
+      const dayColor = new THREE.Color(0xdbe7eb);
+      const dayAmbient = new THREE.Color(0x386379);
       const nightDot = new THREE.Color(0xd4faff);
       let blend = themeRoot.dataset.theme === 'light' ? 1 : 0;
-      let previousTime = 0;
-      let frame = 0;
 
-      function drawFrame(time) {
-        frame = 0;
-        if (!airflowVisible || document.hidden || context.isContextLost()) return;
-        const moving = !reducedMotion.matches;
-        const delta = Math.min(.05, (time - previousTime) / 1000 || .016);
-        const clock = moving ? time * .001 : 0;
-        const target = themeRoot.dataset.theme === 'light' ? 1 : 0;
-        previousTime = time;
-        blend = moving ? THREE.MathUtils.damp(blend, target, 5, delta) : target;
-        wingColor.color.copy(nightColor).lerp(dayColor, blend);
-        flowColor.color.copy(wingColor.color);
-        dotColor.color.copy(nightDot).lerp(dayColor, blend);
-        field.rotation.x = moving ? THREE.MathUtils.damp(field.rotation.x, .45 + aim.y * .28, 6, delta) : .45;
-        field.rotation.y = moving ? THREE.MathUtils.damp(field.rotation.y, -.52 + aim.x * .36, 6, delta) : -.52;
-        field.rotation.z = -.13 + Math.sin(clock * .43) * .035;
-        field.position.y = -.48 - (moving ? scrollProgress * .45 : 0);
+      const orbit = { pitch: .56, yaw: -.55 };
+      const spin = { pitch: 0, yaw: 0 };
+      let drag;
+      model.position.set(.12, .32, 0);
+      model.rotation.set(orbit.pitch, orbit.yaw, -.18);
 
-        for (let index = 0; index < particleCount; index++) {
-          const offset = (index * .61803) % 1;
-          const x = ((offset + clock * (.085 + (index % 5) * .006)) % 1) * 9 - 4.5;
-          const lane = (index % 13 - 6) * .12;
-          const depth = ((index * 17 % 23) - 11) * .19;
-          particles.setXYZ(index, ...flowPoint(x, lane, depth));
-        }
-        particles.needsUpdate = true;
-        renderer.render(scene, camera);
-        if (moving) wakeAirflow();
-      }
-
-      wakeAirflow = () => {
-        if (!frame && airflowVisible && !document.hidden && !context.isContextLost()) frame = requestAnimationFrame(drawFrame);
-      };
-
-      function resizeAirflow() {
-        const width = hero.clientWidth;
-        const height = hero.clientHeight;
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        const scale = Math.min(1, .58 + camera.aspect * .23);
-        field.scale.setScalar(scale);
-        field.position.x = camera.aspect > 1.4 ? Math.min(1.55, camera.aspect * .61) : .08;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(900000 / (width * height))));
-        renderer.setSize(width, height, false);
+      function setSceneCategory(next) {
+        if (next === category) return;
+        category = next;
+        $('#scene-model').textContent = modelNames[category];
+        source.set(wire.array);
+        destination = targets[category];
+        morphStart = performance.now();
         wakeAirflow();
       }
 
+      function fitFlightWindow() {
+        const bounds = hero.getBoundingClientRect();
+        const width = document.documentElement.clientWidth;
+        const height = window.innerHeight;
+        ambient = clamp((height * .7 - bounds.bottom) / (height * .6), 0, 1);
+        const top = Math.max(0, bounds.top) * (1 - ambient);
+        const bottom = Math.max(0, height - bounds.bottom) * (1 - ambient);
+        airflowCanvas.style.clipPath = 'inset(' + top + 'px ' + Math.max(0, width - bounds.right) + 'px ' + bottom +
+          'px ' + Math.max(0, bounds.left) + 'px round var(--radius))';
+        airflowCanvas.style.opacity = String(1 - ambient * (width <= 740 ? .83 : .72));
+        wakeAirflow();
+      }
+
+      function drawFrame(time) {
+        frame = 0;
+        if (document.hidden || context.isContextLost()) return;
+        const moving = !reducedMotion.matches;
+        const delta = Math.min(.05, (time - previousTime) / 1000 || .016);
+        const targetBlend = themeRoot.dataset.theme === 'light' ? 1 : 0;
+        previousTime = time;
+        blend = moving ? damp(blend, targetBlend, 5, delta) : targetBlend;
+        wireMaterial.color.copy(nightColor).lerp(dayColor, blend).lerp(dayAmbient, blend * ambient);
+        flowMaterial.color.copy(wireMaterial.color);
+        dotMaterial.color.copy(nightDot).lerp(wireMaterial.color, blend);
+
+        if (!flightTween && moving) flight.progress = damp(flight.progress, scrollProgress, 4, delta);
+        const progress = moving ? clamp(flight.progress, 0, 1) : 0;
+        flightPath.getPoint(progress, camera.position);
+        targetPath.getPoint(progress, gaze);
+        if (moving) {
+          gaze.x += aim.x * .17 * (1 - ambient);
+          gaze.y -= aim.y * .14 * (1 - ambient);
+        }
+        camera.lookAt(gaze);
+        const pitch = Math.atan2(gaze.y - camera.position.y, Math.hypot(gaze.x - camera.position.x, gaze.z - camera.position.z));
+        paintFlightTelemetry(moving ? progress : scrollProgress, pitch * 180 / Math.PI + aim.y * 4);
+
+        if (moving && !drag) {
+          orbit.pitch = clamp(orbit.pitch + spin.pitch * delta, -1.22, 1.22);
+          orbit.yaw += spin.yaw * delta;
+          spin.pitch = damp(spin.pitch, 0, 6, delta);
+          spin.yaw = damp(spin.yaw, 0, 6, delta);
+        }
+        const nextPitch = orbit.pitch + (moving ? aim.y * .11 : 0);
+        const nextYaw = orbit.yaw + (moving ? aim.x * .14 : 0);
+        model.rotation.x = moving ? damp(model.rotation.x, nextPitch, 11, delta) : nextPitch;
+        model.rotation.y = moving ? damp(model.rotation.y, nextYaw, 11, delta) : nextYaw;
+
+        if (morphStart) {
+          const amount = moving ? clamp((time - morphStart) / 880, 0, 1) : 1;
+          const ease = amount * amount * (3 - 2 * amount);
+          for (let value = 0; value < length; value++) wire.array[value] = source[value] + (destination[value] - source[value]) * ease;
+          wire.needsUpdate = true;
+          if (amount === 1) morphStart = 0;
+        }
+
+        if (moving) flowTravel += delta * (.075 + progress * .28);
+        flow.rotation.y = moving ? progress * .7 : 0;
+        flow.rotation.z = moving ? -.08 - progress * .25 : -.08;
+        for (let particle = 0; particle < particleCount; particle++) {
+          const offset = particle * .61803 % 1;
+          const x = ((offset + flowTravel * (1 + (particle % 5) * .09)) % 1) * 9.5 - 4.75;
+          const lane = (particle % 13 - 6) * .12;
+          const depth = ((particle * 17 % 23) - 11) * .19;
+          particles.setXYZ(particle, ...flowPoint(x, lane, depth));
+        }
+        particles.needsUpdate = true;
+        renderer.render(scene, camera);
+
+        const settling = Math.abs(spin.pitch) + Math.abs(spin.yaw) > .02 || Math.abs(blend - targetBlend) > .01;
+        const fallbackFlight = !flightTween && Math.abs(progress - scrollProgress) > .002;
+        if (moving && (heroVisible || drag || morphStart || settling || fallbackFlight)) wakeAirflow();
+      }
+
+      wakeAirflow = () => {
+        if (!frame && !document.hidden && !context.isContextLost()) frame = requestAnimationFrame(drawFrame);
+      };
+      updateFlightWindow = fitFlightWindow;
+
+      function configureFlight() {
+        flightTween?.scrollTrigger?.kill();
+        flightTween?.kill();
+        flightTween = undefined;
+        spin.pitch = spin.yaw = 0;
+        flight.progress = scrollProgress;
+        $('#inspection-hint').hidden = false;
+        if (!reducedMotion.matches && window.gsap && window.ScrollTrigger) {
+          flightTween = window.gsap.fromTo(flight, { progress: 0 }, {
+            progress: 1,
+            ease: 'none',
+            onUpdate: wakeAirflow,
+            scrollTrigger: { id: 'flight-camera', start: 0, end: 'max', scrub: 1 }
+          });
+        }
+        fitFlightWindow();
+      }
+
+      hero.addEventListener('pointerdown', event => {
+        if (drag || context.isContextLost() || event.button !== 0 || event.target.closest('.hero-top, .hero-bottom')) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now() };
+        spin.pitch = spin.yaw = 0;
+        hero.setPointerCapture(event.pointerId);
+        hero.classList.add('is-dragging');
+        wakeAirflow();
+      });
+
+      hero.addEventListener('pointermove', event => {
+        if (drag?.id !== event.pointerId) return;
+        const now = performance.now();
+        const seconds = Math.max(.012, (now - drag.time) / 1000);
+        const pitch = (event.clientY - drag.y) * .007;
+        const yaw = (event.clientX - drag.x) * .007;
+        orbit.pitch = clamp(orbit.pitch + pitch, -1.22, 1.22);
+        orbit.yaw += yaw;
+        spin.pitch = clamp(pitch / seconds, -4, 4);
+        spin.yaw = clamp(yaw / seconds, -5, 5);
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: now };
+        wakeAirflow();
+      });
+
+      function endDrag(event) {
+        if (drag?.id !== event.pointerId) return;
+        if (event.type !== 'pointerup' || reducedMotion.matches || performance.now() - drag.time > 85) spin.pitch = spin.yaw = 0;
+        drag = undefined;
+        hero.classList.remove('is-dragging');
+        wakeAirflow();
+      }
+
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) hero.addEventListener(type, endDrag);
+      hero.addEventListener('keydown', event => {
+        if (event.target !== hero || !event.key.startsWith('Arrow')) return;
+        event.preventDefault();
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') orbit.yaw += event.key === 'ArrowLeft' ? -.16 : .16;
+        else orbit.pitch = clamp(orbit.pitch + (event.key === 'ArrowUp' ? -.13 : .13), -1.22, 1.22);
+        wakeAirflow();
+      });
+
+      function resizeAirflow() {
+        const width = document.documentElement.clientWidth;
+        const height = window.innerHeight;
+        camera.aspect = width / height;
+        camera.fov = camera.aspect < .8 ? 56 : 42;
+        camera.updateProjectionMatrix();
+        model.scale.setScalar(Math.min(1.18, .88 + camera.aspect * .16));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.4, Math.sqrt(1050000 / (width * height))));
+        renderer.setSize(width, height, false);
+        fitFlightWindow();
+      }
+
       airflowCanvas.hidden = false;
-      airflowCanvas.addEventListener('webglcontextlost', () => { airflowCanvas.hidden = true; });
+      const sceneCaption = $('#scene-caption');
+      $('#scene-model').textContent = modelNames[category];
+      sceneCaption.hidden = false;
+      hero.classList.add('is-inspectable');
+      hero.tabIndex = 0;
+      hero.setAttribute('aria-describedby', 'inspection-hint');
+
+      hero.addEventListener('sceneprojectchange', event => setSceneCategory(event.detail));
+      airflowCanvas.addEventListener('webglcontextlost', () => {
+        airflowCanvas.hidden = true;
+        sceneCaption.hidden = true;
+        hero.classList.remove('is-inspectable');
+        hero.removeAttribute('tabindex');
+      });
       airflowCanvas.addEventListener('webglcontextrestored', () => {
         airflowCanvas.hidden = false;
+        sceneCaption.hidden = false;
+        hero.classList.add('is-inspectable');
+        hero.tabIndex = 0;
         resizeAirflow();
       });
       document.addEventListener('visibilitychange', wakeAirflow);
-      reducedMotion.addEventListener('change', wakeAirflow);
+      reducedMotion.addEventListener('change', configureFlight);
       new MutationObserver(wakeAirflow).observe(themeRoot, { attributeFilter: ['data-theme'] });
-      new ResizeObserver(resizeAirflow).observe(hero);
+      window.addEventListener('resize', resizeAirflow);
+      configureFlight();
       resizeAirflow();
     }
   </script>
