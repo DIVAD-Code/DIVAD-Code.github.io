@@ -130,13 +130,12 @@
     .hud-readout { position: absolute; right: 8px; bottom: 0; left: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; transform: translateY(50%); font-size: clamp(.53rem, 1.05vw, .65rem); font-variant-numeric: tabular-nums; }
     .hud-readout span { padding: 1px 4px; background: #10191de0; white-space: nowrap; }
     .hero.is-switching .hud-readout { visibility: hidden; }
-    .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .hero-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
     .hero-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; padding: 3px; border: 1px solid #ffffff45; border-radius: 999px; background: #10181c80; backdrop-filter: blur(16px); }
     .hero-nav a { display: grid; min-height: 44px; place-items: center; padding: 0 clamp(9px, 1.4vw, 20px); border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; transition: background .2s, color .2s; }
     .hero-nav a:first-child { background: #fffdfa; color: var(--on-accent); }
-    .hero-nav a:hover, .hero-cta:hover { background: var(--orange); color: var(--on-accent); }
-    .hero-cta { display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 52px; padding: 0 15px; border: 1px solid #ffffff80; border-radius: 999px; background: #fffdfa; color: var(--on-accent); font-size: .8rem; font-weight: 800; transition: background .2s; }
-    .hero-cta .icon { width: 15px; height: 15px; }
+    .hero-nav a:hover { background: var(--orange); color: var(--on-accent); }
+    .hero-actions { --action-background: #10181cdb; --action-color: #fffdfa; --action-border: #ffffff60; margin-inline-start: auto; }
     .hero :focus-visible { outline-color: var(--orange); }
     .roll-label { display: inline-flex; align-items: baseline; overflow: hidden; vertical-align: bottom; }
     .roll-letter { position: relative; display: inline-block; white-space: pre; }
@@ -153,7 +152,6 @@
     .hero-caption { display: grid; gap: 10px; max-width: 645px; }
     .profile-badge { display: inline-flex; justify-self: start; align-items: center; gap: 7px; padding: 6px 9px; border: 1px solid #ffffff45; border-radius: 999px; background: #14191da6; }
     .hero-caption p { font-size: clamp(.88rem, 1.32vw, 1.12rem); line-height: 1.45; }
-    .hero-caption .availability { color: #edf0f0; font-size: clamp(.76rem, 1.1vw, .93rem); }
     .hero-controls { display: grid; flex: none; justify-items: center; gap: 6px; }
     .mode-toggle { display: grid; place-items: center; width: 49px; height: 49px; padding: 0; border: 1px solid #ffffff70; border-radius: 50%; background: #121a21ba; color: #fff; backdrop-filter: blur(14px); transition: background .2s, color .2s; }
     .mode-toggle:hover, :root[data-theme="light"] .mode-toggle { background: #fffdfa; color: var(--on-accent); }
@@ -271,6 +269,13 @@
     .lab progress::-webkit-progress-value { border-radius: 100px; background: var(--progress-fill); }
     .lab progress::-moz-progress-bar { border-radius: 100px; background: var(--progress-fill); }
 
+    .modules { margin-top: clamp(24px, 4vw, 54px); border-top: 1px solid var(--line); }
+    .modules-heading { padding: 17px 0; font: 700 clamp(1.65rem, 3.4vw, 3.15rem)/1 var(--display); text-transform: uppercase; }
+    .module-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; border: 1px solid var(--line); background: var(--line); list-style: none; }
+    .module-card { display: grid; align-content: start; gap: 10px; min-width: 0; padding: clamp(14px, 2vw, 28px); background: var(--surface); }
+    .module-code { color: var(--accent-text); }
+    .module-card h4 { margin: 0; font: 700 clamp(1.3rem, 2.3vw, 2.1rem)/1 var(--display); overflow-wrap: anywhere; }
+
     .media-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
     .media-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
     .media-photo { height: clamp(145px, 16vw, 260px); }
@@ -282,11 +287,21 @@
     .media-copy .mono { color: var(--accent-text); }
     .media-copy p:last-child { color: var(--muted); font-size: .81rem; }
 
-    .contact { display: flex; align-items: end; justify-content: space-between; gap: 22px; padding: clamp(24px, 5vw, 68px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .contact { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px; padding: clamp(24px, 5vw, 68px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
     .contact h2 { font-size: clamp(3rem, 7vw, 7rem); }
     .contact p:last-child { margin-top: 14px; color: var(--muted); }
-    .contact-link { display: inline-flex; flex: none; min-height: 47px; align-items: center; gap: 10px; padding: 0 16px; border-radius: 100px; background: var(--orange); color: var(--on-accent); font-size: .87rem; font-weight: 800; }
-    .contact-link:hover { background: #ff997a; }
+    .action-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+    .email-actions { display: inline-flex; min-width: 0; align-items: center; gap: 4px; }
+    .action-pill, .copy-email { min-height: 44px; border: 1px solid var(--action-border, var(--control-line)); border-radius: 999px; background: var(--action-background, var(--surface)); color: var(--action-color, var(--ink)); transition: var(--theme-transition), transform .15s ease; }
+    .action-pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; font-size: .81rem; font-weight: 800; white-space: nowrap; }
+    .action-pill .icon { width: 15px; height: 15px; }
+    .copy-email { display: grid; flex: none; width: 44px; place-items: center; padding: 0; }
+    .copy-email .icon { width: 17px; height: 17px; }
+    .action-primary, .action-pill:hover, .copy-email:hover { border-color: var(--orange); background: var(--orange); color: var(--on-accent); }
+    .action-primary:hover { border-color: #ff997a; background: #ff997a; }
+    .action-pill:active, .copy-email:active { transform: translateY(1px); }
+    .copy-toast { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 22; max-width: calc(100% - 32px); padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--ink); color: var(--surface); font-size: .87rem; font-weight: 600; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+    .copy-toast.is-visible { opacity: 1; transform: none; pointer-events: auto; }
     .footer-strip { min-height: 70px; }
     .footer-strip > a:last-child { display: inline-flex; min-height: 44px; align-items: center; gap: 7px; color: var(--muted); }
     .footer-strip > a:last-child:hover { color: var(--ink); }
@@ -303,7 +318,8 @@
     .indexed-section, .section-body, .metric, .telemetry-bottom, .project-preview, .lab-item, .lab progress,
     .eyebrow, .section-index, .metric dt, .metric dt .icon, .metric-detail, .slide-position, .project-copy p,
     .lab-intro > p:last-child, .lab-item p, .lab-status, .media-copy .mono, .media-copy p:last-child,
-    .contact p:last-child, .footer-strip > a:last-child, .player-source { transition: var(--theme-transition); }
+    .contact p:last-child, .modules, .module-grid, .module-card, .module-code,
+    .footer-strip > a:last-child, .player-source { transition: var(--theme-transition); }
 
     .precision-reticle { position: fixed; top: 0; left: 0; z-index: 20; width: 0; height: 0; pointer-events: none; mix-blend-mode: difference; }
     .precision-reticle::before, .precision-reticle::after { position: absolute; content: ''; }
@@ -316,6 +332,7 @@
     @media (max-width: 900px) {
       .metric dt { min-height: 50px; align-content: start; }
       .slide-position { display: none; }
+      .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
@@ -344,7 +361,9 @@
       .hero-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
       .hero-nav { grid-row: 2; justify-content: space-around; }
       .hero-nav a { padding: 0 6px; font-size: clamp(.65rem, 2.9vw, .77rem); }
-      .hero-cta { min-height: 44px; justify-self: end; }
+      .hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .hero-actions .action-pill { padding-inline: 8px; }
+      .hero-actions .email-actions .action-pill { flex: 1; }
       .hero-bottom { padding-top: 44px; }
       .hero-main { margin-top: 32px; }
       .hero-title { font-size: min(5rem, 26cqw); }
@@ -364,6 +383,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
       .roll-link .roll-letter span { transform: none !important; }
+      .action-pill:active, .copy-email:active { transform: none; }
       .precision-reticle { display: none; }
     }
   </style>
@@ -373,6 +393,8 @@
   <svg class="visually-hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <symbol id="icon-logo" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7.5v9L12 21.5l-8.5-5v-9L12 2.5Z M3.5 7.5l8.5 5 8.5-5M12 12.5v9"/></symbol>
     <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
     <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
     <symbol id="icon-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
     <symbol id="icon-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
@@ -407,7 +429,15 @@
             <a href="#documentaries">Documentaries</a>
             <a href="#contact">Contact</a>
           </nav>
-          <a class="hero-cta" href="#contact">Get in Touch <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          <div class="action-list hero-actions" role="group" aria-label="Contact and CV">
+            <a class="action-pill action-primary" href="assets/cv.pdf" target="_blank" rel="noopener" download="Toluwani-Jegede-CV.pdf">Download CV <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+            <a class="action-pill" href="https://www.linkedin.com/in/toluwani-jegede-47205b342" target="_blank" rel="noopener">LinkedIn <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+            <div class="email-actions">
+              <a class="action-pill" href="mailto:JegedeTD@gmail.com">Email Me</a>
+              <button class="copy-email" type="button" aria-label="Copy email address" title="Copy email address" hidden><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg></button>
+            </div>
+            <a class="action-pill" href="https://github.com/DIVAD-Code">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+          </div>
         </div>
 
         <div class="hero-main"><h1 class="hero-title" id="hero-title">DIVAD-CODE</h1></div>
@@ -556,6 +586,16 @@
             </li>
           </ol>
         </div>
+        <section class="modules" aria-labelledby="modules-title">
+          <h3 class="modules-heading" id="modules-title">University of Pretoria &mdash; Current Engineering Modules</h3>
+          <ul class="module-grid">
+            <!-- PLACEHOLDER MODULES: Replace each module code and title with your current UP coursework. -->
+            <li class="module-card"><span class="module-code mono">AER</span><h4>Fluid Mechanics &amp; Aerodynamics</h4></li>
+            <li class="module-card"><span class="module-code mono">MOW</span><h4>Machine Design &amp; CAD</h4></li>
+            <li class="module-card"><span class="module-code mono">MTX</span><h4>Mechatronics &amp; Control Systems</h4></li>
+            <li class="module-card"><span class="module-code mono">MVR</span><h4>Vibration &amp; Structural Dynamics</h4></li>
+          </ul>
+        </section>
       </div>
     </section>
 
@@ -582,9 +622,16 @@
     </section>
 
     <section class="section contact" id="contact" aria-labelledby="contact-title">
-      <div><p class="eyebrow mono"><span class="dot" aria-hidden="true"></span> Contact</p><h2 id="contact-title">Get in touch.</h2><p>I&rsquo;m open to graduate engineering roles, vacation work, and aerospace or motorsport research opportunities.</p></div>
-      <!-- Replace with your preferred contact link. -->
-      <a class="contact-link" href="https://github.com/DIVAD-Code">Find me on GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+      <div><p class="eyebrow mono"><span class="dot" aria-hidden="true"></span> Contact</p><h2 id="contact-title">Get in touch.</h2><p>Connect for engineering collaborations, aerospace &amp; mechanical projects, or technical discussions.</p></div>
+      <div class="action-list" role="group" aria-label="Contact options and CV">
+        <a class="action-pill action-primary" href="assets/cv.pdf" target="_blank" rel="noopener" download="Toluwani-Jegede-CV.pdf">Download CV <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg></a>
+        <a class="action-pill" href="https://www.linkedin.com/in/toluwani-jegede-47205b342" target="_blank" rel="noopener">LinkedIn <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        <div class="email-actions">
+          <a class="action-pill" href="mailto:JegedeTD@gmail.com">Email Me</a>
+          <button class="copy-email" type="button" aria-label="Copy email address" title="Copy email address" hidden><svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg></button>
+        </div>
+        <a class="action-pill" href="https://github.com/DIVAD-Code">GitHub <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+      </div>
     </section>
   </main>
 
@@ -593,6 +640,7 @@
     <a class="mono" href="#top">Back to top <svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></a>
   </footer>
 
+  <div class="copy-toast" id="email-toast" role="status" aria-atomic="true"></div>
   <div class="precision-reticle" id="precision-reticle" aria-hidden="true" hidden></div>
   <dialog class="player-dialog" id="player-dialog" aria-labelledby="player-title" data-lenis-prevent>
     <div class="player-top"><h2 id="player-title"></h2><form method="dialog"><button class="round-button" aria-label="Close video" autofocus><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></form></div>
@@ -642,7 +690,7 @@
     }, { passive: true });
     hero.addEventListener('pointerleave', () => { aim.x = aim.y = 0; });
 
-    for (const link of $$('.hero-nav a, .hero-cta, .contact-link')) {
+    for (const link of $$('.hero-nav a, .action-pill')) {
       const textNode = [...link.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
       const label = textNode.textContent.trim();
       const accessibleLabel = document.createElement('span');
@@ -664,6 +712,56 @@
 
       link.classList.add('roll-link');
       textNode.replaceWith(accessibleLabel, visual);
+    }
+
+    const emailToast = $('#email-toast');
+    let toastTimer;
+    let copyRequest = 0;
+
+    async function copyAddress(address) {
+      try {
+        await navigator.clipboard.writeText(address);
+        return true;
+      } catch {
+        const originalFocus = document.activeElement;
+        const field = document.createElement('textarea');
+        field.className = 'visually-hidden';
+        field.style.position = 'fixed';
+        field.value = address;
+        field.readOnly = true;
+        field.tabIndex = -1;
+        document.body.append(field);
+        field.focus({ preventScroll: true });
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+
+        try {
+          return document.execCommand('copy');
+        } catch {
+          return false;
+        } finally {
+          field.remove();
+          originalFocus?.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    for (const button of $$('.copy-email')) {
+      const address = $('a[href^="mailto:"]', button.closest('.email-actions')).getAttribute('href').slice('mailto:'.length);
+      button.hidden = false;
+      button.addEventListener('click', async () => {
+        const request = ++copyRequest;
+        const copied = await copyAddress(address);
+        if (request !== copyRequest) return;
+
+        clearTimeout(toastTimer);
+        emailToast.textContent = copied ? 'Copied!' : `Copy manually: ${address}`;
+        emailToast.classList.add('is-visible');
+        toastTimer = setTimeout(() => {
+          emailToast.classList.remove('is-visible');
+          emailToast.textContent = '';
+        }, copied ? 2200 : 6000);
+      });
     }
 
     const reticle = $('#precision-reticle');
@@ -1109,7 +1207,7 @@
         if (gsap && ScrollTrigger) {
           const sections = [
             ['#projects', '.section-index, .section-heading, .project-card'],
-            ['#in-progress', '.section-index, .lab-intro, .lab-item'],
+            ['#in-progress', '.section-index, .lab-intro, .lab-item, .modules-heading, .module-card'],
             ['#documentaries', '.section-index, .section-heading, .media-card']
           ];
           for (const [selector, items] of sections) {
