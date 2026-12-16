@@ -109,7 +109,14 @@
       transition: opacity var(--mode-duration) ease;
     }
     :root[data-theme="light"] .hero-image.day { opacity: 1; }
-    .airflow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .scene-poster { position: absolute; inset: 4% 0 0; transition: opacity .16s ease; }
+    .scene-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .scene-poster .day { opacity: 0; transition: opacity var(--mode-duration) ease; }
+    :root[data-theme="light"] .scene-poster .day { opacity: 1; }
+    .scene-poster .night { transition: opacity var(--mode-duration) ease; }
+    :root[data-theme="light"] .scene-poster .night, .hero.has-live-frame .scene-poster { opacity: 0; }
+    .airflow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; visibility: hidden; }
+    .airflow-canvas.has-live-frame { visibility: visible; }
     .hero-hud { --hud-inset: clamp(7px, 1vw, 14px); position: absolute; inset: var(--hud-inset); z-index: 1; border: 1px solid #bdebf024; color: #d3f2f5; pointer-events: none; }
     .hud-corner { position: absolute; width: 9px; height: 9px; display: grid; place-items: center; color: #b8eef4; font: 13px/9px var(--mono); }
     .hud-corner::before { content: '+'; }
@@ -413,10 +420,14 @@
   <main class="wrap" id="main">
     <h1 class="visually-hidden">Toluwani Jegede</h1>
     <div class="showcase" id="top">
-      <section class="hero" aria-label="Interactive aerodynamic viewport">
+      <section class="hero" aria-label="Aerodynamic viewport">
         <div class="hero-visual" aria-hidden="true">
           <div class="hero-image night"></div>
           <div class="hero-image day"></div>
+          <div class="scene-poster">
+            <img class="night" src="assets/2026-mercedes-w17/w17-blueprint-preview.webp" alt="" fetchpriority="high">
+            <img class="day" src="assets/2026-mercedes-w17/w17-render-preview.webp" alt="">
+          </div>
         </div>
         <div class="hero-hud" aria-hidden="true">
           <i class="hud-corner"></i><i class="hud-corner"></i><i class="hud-corner"></i><i class="hud-corner"></i>
@@ -447,7 +458,7 @@
         </div>
 
         <p class="scene-caption mono" id="scene-loading" role="status" hidden><span id="scene-loading-label">Loading W17 telemetry...</span><span id="scene-loading-progress" aria-hidden="true"></span></p>
-        <p class="scene-caption mono" id="scene-caption" hidden><span id="scene-model">2026 Mercedes W17</span><span id="inspection-hint"> &mdash; Drag to inspect<span class="visually-hidden"> or use the arrow keys when the viewport has focus.</span></span></p>
+        <p class="scene-caption mono" id="scene-caption" role="status"><span id="scene-model">2026 Mercedes W17</span><span id="scene-preview-hint"> &mdash; Studio preview</span><span id="inspection-hint" hidden> &mdash; Drag to inspect<span class="visually-hidden"> or use the arrow keys when the viewport has focus.</span></span></p>
 
         <div class="hero-bottom">
           <div class="hero-caption">
@@ -1277,9 +1288,13 @@
 
     const airflowCanvas = $('#airflow-canvas');
     const sceneLoading = $('#scene-loading');
-    const sceneLoadingLabel = $('#scene-loading-label');
     const sceneLoadingProgress = $('#scene-loading-progress');
-    sceneLoading.hidden = false;
+    const sceneCaption = $('#scene-caption');
+    const sceneModel = $('#scene-model');
+    const previewHint = $('#scene-preview-hint');
+    const inspectionHint = $('#inspection-hint');
+    const w17Name = sceneModel.textContent;
+    setSceneStatus(w17Name, true, false);
     let wakeAirflow;
     let heroVisible = false;
     new IntersectionObserver(([entry]) => {
@@ -1287,18 +1302,41 @@
       wakeAirflow?.();
     }).observe(hero);
 
+    function setSceneStatus(name, loading, interactive) {
+      sceneLoading.hidden = !loading;
+      sceneCaption.hidden = loading;
+      sceneModel.textContent = name;
+      previewHint.hidden = interactive;
+      inspectionHint.hidden = !interactive;
+      hero.classList.toggle('is-inspectable', interactive);
+      if (interactive) {
+        hero.tabIndex = 0;
+        hero.setAttribute('aria-describedby', 'inspection-hint');
+      } else {
+        hero.removeAttribute('tabindex');
+        hero.removeAttribute('aria-describedby');
+      }
+    }
+
+    function showLiveFrame(visible) {
+      hero.classList.toggle('has-live-frame', visible);
+      airflowCanvas.classList.toggle('has-live-frame', visible);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      startAirflow().catch(() => {
+      startAirflow().catch(error => {
+        console.warn('W17 viewport could not start.', error);
         airflowCanvas.hidden = true;
-        sceneLoadingLabel.textContent = 'W17 viewport unavailable';
-        sceneLoadingProgress.textContent = '';
-        sceneLoading.hidden = false;
+        showLiveFrame(false);
+        setSceneStatus(w17Name, false, false);
       });
     });
 
     async function startAirflow() {
       const rendererOptions = { antialias: true, alpha: true, powerPreference: 'high-performance' };
-      const context = airflowCanvas.getContext('webgl2', rendererOptions);
+      const context = airflowCanvas.getContext('webgl2', rendererOptions) ||
+        airflowCanvas.getContext('webgl2', { ...rendererOptions, powerPreference: 'default' }) ||
+        airflowCanvas.getContext('webgl2', { alpha: true, antialias: false });
       if (!context) throw new Error('WebGL 2 is unavailable');
       const [THREE, { GLTFLoader }, { mergeGeometries }] = await Promise.all([
         import('three'),
@@ -1392,7 +1430,7 @@
       }
 
       const outlines = { cfd: [], structures: makeTruss(), propulsion: makeRotor() };
-      const modelNames = { cfd: '2026 Mercedes W17', structures: 'Structural Truss', propulsion: 'Propulsion Rotor' };
+      const modelNames = { cfd: w17Name, structures: 'Structural Truss', propulsion: 'Propulsion Rotor' };
       const length = Math.max(...Object.values(outlines).map(outline => outline.length));
       const targets = Object.fromEntries(Object.entries(outlines).map(([category, outline]) => {
         const values = new Float32Array(length);
@@ -1609,9 +1647,8 @@
       let vehicleSize;
       let vehicleScale = 1;
       let vehicleState = 'loading';
+      let hasLiveFrame = false;
       const contourMaterial = new THREE.LineBasicMaterial({ color: 0xa5d9ef, transparent: true, opacity: .17, depthWrite: false });
-      const sceneCaption = $('#scene-caption');
-      const sceneModel = $('#scene-model');
 
       const orbit = { pitch: .22, yaw: -.55 };
       const spin = { pitch: 0, yaw: 0 };
@@ -1622,10 +1659,8 @@
       const corner = new THREE.Vector3();
 
       function updateSceneLabel() {
-        const showVehicle = category === 'cfd';
-        sceneModel.textContent = modelNames[category];
-        sceneLoading.hidden = !showVehicle || vehicleState === 'ready';
-        sceneCaption.hidden = showVehicle && vehicleState !== 'ready';
+        const loading = category === 'cfd' && vehicleState === 'loading' && !context.isContextLost();
+        setSceneStatus(hasLiveFrame ? modelNames[category] : w17Name, loading, hasLiveFrame);
       }
 
       async function loadW17() {
@@ -1667,9 +1702,9 @@
           vehicleState = 'ready';
           sceneLoadingProgress.textContent = '';
           resizeAirflow();
-        } catch {
+        } catch (error) {
+          console.warn('W17 model could not be loaded.', error);
           vehicleState = 'error';
-          sceneLoadingLabel.textContent = 'W17 model unavailable';
           sceneLoadingProgress.textContent = '';
         }
         updateSceneLabel();
@@ -1777,6 +1812,13 @@
         pulsePositions.needsUpdate = true;
         renderer.render(scene, camera);
 
+        const live = category !== 'cfd' || (vehicleState === 'ready' && (w17.visible || hasLiveFrame));
+        if (live !== hasLiveFrame) {
+          hasLiveFrame = live;
+          showLiveFrame(live);
+          updateSceneLabel();
+        }
+
         const settling = Math.abs(spin.pitch) + Math.abs(spin.yaw) > .02 ||
           Math.abs(blend - targetBlend) > .01 || Math.abs(shellOpacity - shellTarget) > .01;
         const fallbackFlight = !flightTween && Math.abs(progress - scrollProgress) > .002;
@@ -1794,7 +1836,6 @@
         flightTween = undefined;
         spin.pitch = spin.yaw = 0;
         flight.progress = scrollProgress;
-        $('#inspection-hint').hidden = false;
         if (!reducedMotion.matches && window.gsap && window.ScrollTrigger) {
           flightTween = window.gsap.fromTo(flight, { progress: 0 }, {
             progress: 1,
@@ -1807,7 +1848,7 @@
       }
 
       hero.addEventListener('pointerdown', event => {
-        if (drag || context.isContextLost() || event.button !== 0 || event.target.closest('.hero-top, .hero-bottom')) return;
+        if (!hasLiveFrame || drag || context.isContextLost() || event.button !== 0 || event.target.closest('.hero-top, .hero-bottom')) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, time: performance.now() };
         spin.pitch = spin.yaw = 0;
         hero.setPointerCapture(event.pointerId);
@@ -1902,22 +1943,23 @@
 
       airflowCanvas.hidden = false;
       updateSceneLabel();
-      hero.classList.add('is-inspectable');
-      hero.tabIndex = 0;
-      hero.setAttribute('aria-describedby', 'inspection-hint');
 
       hero.addEventListener('sceneprojectchange', event => setSceneCategory(event.detail));
-      airflowCanvas.addEventListener('webglcontextlost', () => {
+      airflowCanvas.addEventListener('webglcontextlost', event => {
+        event.preventDefault();
+        cancelAnimationFrame(frame);
+        frame = 0;
+        drag = undefined;
+        spin.pitch = spin.yaw = 0;
+        hero.classList.remove('is-dragging');
         airflowCanvas.hidden = true;
-        sceneCaption.hidden = true;
-        hero.classList.remove('is-inspectable');
-        hero.removeAttribute('tabindex');
+        hasLiveFrame = false;
+        showLiveFrame(false);
+        updateSceneLabel();
       });
       airflowCanvas.addEventListener('webglcontextrestored', () => {
         airflowCanvas.hidden = false;
         updateSceneLabel();
-        hero.classList.add('is-inspectable');
-        hero.tabIndex = 0;
         resizeAirflow();
       });
       document.addEventListener('visibilitychange', wakeAirflow);
