@@ -426,8 +426,8 @@
           <i class="hud-corner"></i><i class="hud-corner"></i><i class="hud-corner"></i><i class="hud-corner"></i>
           <div class="hud-readout" title="Simulated telemetry">
             <span id="cursor-coordinate">X 000 / Y 000</span>
-            <span id="velocity-coordinate">MACH / VELOCITY 0.12 / 41 M/S</span>
-            <span id="pitch-coordinate">AOA / PITCH +04&deg; / +04&deg;</span>
+            <span id="downforce-coordinate">DOWNFORCE / CL 725 N / &minus;0.97</span>
+            <span id="attitude-coordinate">YAW / PITCH +00&deg; / +00&deg;</span>
             <span id="scroll-coordinate">ALT / SCROLL 00%</span>
           </div>
         </div>
@@ -450,7 +450,7 @@
           </div>
         </div>
 
-        <p class="scene-caption mono" id="scene-caption" hidden><span id="scene-model">Airfoil Wing</span><span id="inspection-hint"> &middot; Drag to inspect<span class="visually-hidden"> or use the arrow keys when the viewport has focus.</span></span></p>
+        <p class="scene-caption mono" id="scene-caption" hidden><span id="scene-model">Aero Chassis // Ground-Effect Vortex</span><span id="inspection-hint"> &mdash; Drag to inspect<span class="visually-hidden"> or use the arrow keys when the viewport has focus.</span></span></p>
 
         <div class="hero-bottom">
           <div class="hero-caption">
@@ -676,19 +676,24 @@
     const aim = { x: 0, y: 0 };
     const cursorCoordinate = $('#cursor-coordinate');
     const scrollCoordinate = $('#scroll-coordinate');
-    const velocityCoordinate = $('#velocity-coordinate');
-    const pitchCoordinate = $('#pitch-coordinate');
+    const downforceCoordinate = $('#downforce-coordinate');
+    const attitudeCoordinate = $('#attitude-coordinate');
     let scrollProgress = 0;
     let scrollFrame = 0;
     let updateFlightWindow;
 
-    function paintFlightTelemetry(progress, pitch) {
-      const mach = Math.max(.03, .12 + progress * .58 + aim.x * .045);
-      const angle = degrees => `${degrees >= 0 ? '+' : '\u2212'}${twoDigits(Math.abs(degrees))}\u00b0`;
-      const speed = `MACH / VELOCITY ${mach.toFixed(2)} / ${Math.round(mach * 343)} M/S`;
-      const attitude = `AOA / PITCH ${angle(Math.round(4 - aim.y * 8))} / ${angle(Math.round(pitch))}`;
-      if (velocityCoordinate.textContent !== speed) velocityCoordinate.textContent = speed;
-      if (pitchCoordinate.textContent !== attitude) pitchCoordinate.textContent = attitude;
+    function simulatedSpeed(progress) {
+      return 29 + progress * 41 + aim.x * 2;
+    }
+
+    function paintFlightTelemetry(progress, yaw, pitch) {
+      const angle = degrees => `${degrees >= 0 ? '+' : '\u2212'}${twoDigits(Math.abs(Math.round(degrees)))}\u00b0`;
+      const lift = .97 + progress * .64 - .12 * Math.abs(aim.x);
+      const downforce = Math.round(.5 * 1.225 * 1.45 * simulatedSpeed(progress) ** 2 * lift);
+      const load = `DOWNFORCE / CL ${downforce} N / \u2212${lift.toFixed(2)}`;
+      const attitude = `YAW / PITCH ${angle(yaw)} / ${angle(pitch)}`;
+      if (downforceCoordinate.textContent !== load) downforceCoordinate.textContent = load;
+      if (attitudeCoordinate.textContent !== attitude) attitudeCoordinate.textContent = attitude;
     }
 
     function updateScrollTelemetry() {
@@ -697,7 +702,7 @@
       scrollProgress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
       scrollCoordinate.textContent = `ALT / SCROLL ${twoDigits(Math.round(scrollProgress * 100))}%`;
       if (updateFlightWindow) updateFlightWindow();
-      else paintFlightTelemetry(scrollProgress, 4 - aim.y * 8 - scrollProgress * 9);
+      else paintFlightTelemetry(scrollProgress, aim.x * 18, 4 - aim.y * 8 - scrollProgress * 9);
     }
 
     function queueScrollTelemetry() {
@@ -716,12 +721,12 @@
       aim.y = (y / bounds.height - .5) * 2;
       cursorCoordinate.textContent = `X ${String(x).padStart(3, '0')} / Y ${String(y).padStart(3, '0')}`;
       if (updateFlightWindow) wakeAirflow?.();
-      else paintFlightTelemetry(scrollProgress, 4 - aim.y * 8 - scrollProgress * 9);
+      else paintFlightTelemetry(scrollProgress, aim.x * 18, 4 - aim.y * 8 - scrollProgress * 9);
     }, { passive: true });
     hero.addEventListener('pointerleave', () => {
       aim.x = aim.y = 0;
       if (updateFlightWindow) wakeAirflow?.();
-      else paintFlightTelemetry(scrollProgress, 4 - scrollProgress * 9);
+      else paintFlightTelemetry(scrollProgress, 0, 4 - scrollProgress * 9);
     });
 
     for (const link of $$('.hero-nav a, .action-pill')) {
@@ -1296,48 +1301,243 @@
       const camera = new THREE.PerspectiveCamera(42, 1, .08, 48);
       const model = new THREE.Group();
       const flow = new THREE.Group();
-      scene.add(model, flow);
+      scene.add(model);
+      model.add(flow);
 
       const wireMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .73, depthWrite: false });
       const flowMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .2, depthWrite: false });
-      const dotMaterial = new THREE.PointsMaterial({ size: .031, transparent: true, opacity: .78, depthWrite: false });
 
-      function makeWing() {
-        const vertices = [];
-        const chordDivisions = 128;
-        const spanDivisions = 28;
-        const spanLineInterval = 16;
-        const thicknessRatio = .24;
-        const upper = Array.from({ length: chordDivisions + 1 }, (_, index) => {
-          const theta = Math.PI * index / chordDivisions;
-          const x = .5 * (1 - Math.cos(theta));
-          // Symmetric NACA 0024 section with the closed trailing-edge coefficient.
-          const y = 5 * thicknessRatio * (.2969 * Math.sqrt(x) - .1260 * x - .3516 * x ** 2 + .2843 * x ** 3 - .1036 * x ** 4);
-          return [x, y];
-        });
-        const lower = upper.slice(1, -1).reverse().map(([x, y]) => [x, -y]);
-        const profile = upper.concat(lower);
-        const ribs = Array.from({ length: spanDivisions + 1 }, (_, index) => {
-          const section = index / spanDivisions * 2 - 1;
-          const spanSquared = section * section;
-          const taper = 1 - .56 * spanSquared;
-          return profile.map(([x, y]) => [
-            (-1.38 + 2.82 * x) * taper + .6 * spanSquared,
-            2.82 * y * taper + .12 * spanSquared,
-            section * 2.05
-          ]);
-        });
 
-        for (let row = 0; row < ribs.length; row++) {
-          const rib = ribs[row];
-          const nextRib = ribs[row + 1];
-          for (let point = 0; point < rib.length; point++) {
-            const start = rib[point];
-            vertices.push(...start, ...rib[(point + 1) % rib.length]);
-            if (nextRib && point % spanLineInterval === 0) vertices.push(...start, ...nextRib[point]);
+      const curve = (points, closed = false) => new THREE.CatmullRomCurve3(
+        points.map(point => new THREE.Vector3(...point)), closed
+      );
+      const lineGeometry = points => new THREE.BufferGeometry()
+        .setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+
+      function stroke(target, points, closed = false) {
+        const end = closed ? points.length : points.length - 1;
+        for (let i = 0; i < end; i++) target.push(...points[i], ...points[(i + 1) % points.length]);
+      }
+
+      function quad(target, a, b, c, d) {
+        target.push(...a, ...b, ...c, ...a, ...c, ...d);
+      }
+
+      function makeChassis() {
+        const outline = [];
+        const bodyFaces = [];
+        const aeroFaces = [];
+        const detail = new THREE.Group();
+        const wheels = [];
+
+        const skin = (color, opacity) => new THREE.MeshBasicMaterial({
+          color, opacity, transparent: true, depthWrite: false, side: THREE.DoubleSide
+        });
+        const bodyMaterial = skin(0x307797, .31);
+        const aeroMaterial = skin(0x177e9e, .23);
+        const tireMaterial = new THREE.MeshBasicMaterial({ color: 0x13212b, opacity: .88, transparent: true });
+        const tireLineMaterial = new THREE.LineBasicMaterial({ color: 0x4e96ae, opacity: .59, transparent: true });
+        const rimMaterial = new THREE.LineBasicMaterial({ color: 0xb0f5ff, opacity: .9, transparent: true });
+        const finishes = [bodyMaterial, aeroMaterial, tireMaterial, tireLineMaterial, rimMaterial]
+          .map(material => ({ material, opacity: material.opacity }));
+
+        function panel(points) {
+          stroke(outline, points, true);
+          for (let i = 1; i < points.length - 1; i++) aeroFaces.push(...points[0], ...points[i], ...points[i + 1]);
+        }
+
+        function loft(stations, rings, openCockpit = false) {
+          const centers = curve(stations.map(([x, y, z]) => [x, y, z])).getPoints(rings);
+          const widths = curve(stations.map(([x, , , width, height]) => [x, width, height])).getPoints(rings);
+          const sides = 32;
+          const section = centers.map((center, row) => Array.from({ length: sides }, (_, index) => {
+            const angle = index * Math.PI * 2 / sides;
+            const rise = Math.sin(angle);
+            return [
+              center.x,
+              center.y + rise * widths[row].z,
+              center.z + Math.cos(angle) * widths[row].y * (1 + .16 * rise)
+            ];
+          }));
+          for (let row = 0; row < section.length; row++) {
+            for (let side = 0; side < sides; side++) {
+              const next = (side + 1) % sides;
+              const a = section[row][side];
+              const b = section[row][next];
+              const opening = openCockpit && a[0] > -.67 && a[0] < .52 &&
+                Math.sin((side + .5) * Math.PI * 2 / sides) > .57;
+              if (opening) continue;
+              if (row % 2 === 0 || row === rings) outline.push(...a, ...b);
+              if (row === rings) continue;
+              const c = section[row + 1][next];
+              const d = section[row + 1][side];
+              quad(bodyFaces, a, b, c, d);
+              if (side % 4 === 0) outline.push(...a, ...d);
+            }
           }
         }
-        return vertices;
+
+        loft([
+          [-3.5, .32, 0, .11, .06], [-3.05, .42, 0, .18, .12],
+          [-2.4, .49, 0, .235, .16], [-1.65, .57, 0, .33, .21],
+          [-.86, .63, 0, .48, .32], [-.32, .64, 0, .49, .35],
+          [.48, .66, 0, .46, .33], [1.1, .59, 0, .41, .32],
+          [1.75, .54, 0, .32, .25], [2.47, .46, 0, .19, .15]
+        ], 28, true);
+
+        for (const side of [-1, 1]) {
+          loft([
+            [-.99, .40, side * .55, .12, .13],
+            [-.62, .47, side * .70, .28, .24],
+            [-.11, .47, side * .80, .34, .26],
+            [.55, .44, side * .79, .35, .24],
+            [1.16, .385, side * .68, .27, .19],
+            [1.72, .365, side * .51, .19, .16],
+            [2.05, .40, side * .36, .12, .12]
+          ], 18);
+          stroke(outline, curve([
+            [-.86, .46, side * .50], [-.67, .66, side * .59],
+            [-.59, .61, side * .86], [-.75, .42, side * .90],
+            [-.9, .31, side * .72]
+          ], true).getPoints(36).map(point => point.toArray()));
+        }
+
+        const cockpit = curve([
+          [-.85, .90, 0], [-.65, .94, -.29], [-.16, .98, -.40],
+          [.41, .96, -.32], [.62, .91, 0], [.41, .96, .32],
+          [-.16, .98, .40], [-.65, .94, .29]
+        ], true);
+        stroke(outline, cockpit.getPoints(72).map(point => point.toArray()));
+
+        const haloPaths = [
+          [[.63, 1.03, -.39], [.36, 1.23, -.40], [-.19, 1.32, -.42], [-.63, 1.22, -.25],
+            [-.76, 1.18, 0], [-.63, 1.22, .25], [-.19, 1.32, .42], [.36, 1.23, .40], [.63, 1.03, .39]],
+          [[-.76, 1.18, 0], [-.90, .94, 0], [-1.03, .86, 0]]
+        ];
+        for (const points of haloPaths) {
+          const hoop = curve(points);
+          stroke(outline, hoop.getPoints(64).map(point => point.toArray()));
+          detail.add(new THREE.Mesh(new THREE.TubeGeometry(hoop, 40, .039, 8, false), bodyMaterial));
+        }
+
+        panel([[.45, .96, 0], [.82, 1.33, 0], [1.23, 1.40, 0], [2.40, 1.20, 0], [2.50, .73, 0]]);
+        stroke(outline, [[.82, 1.21, 0], [1.23, 1.26, 0], [2.34, 1.11, 0]]);
+        const floorStations = [
+          [-1.78, .15, .59], [-1.25, .105, 1.16], [-.30, .095, 1.21],
+          [.63, .10, 1.17], [1.42, .13, 1.00], [2.15, .28, .82], [2.93, .46, .77]
+        ];
+        for (let i = 1; i < floorStations.length; i++) {
+          const [x, y, width] = floorStations[i - 1];
+          const [nextX, nextY, nextWidth] = floorStations[i];
+          quad(aeroFaces, [x, y, -width], [x, y, width], [nextX, nextY, nextWidth], [nextX, nextY, -nextWidth]);
+        }
+        for (const side of [-1, 1]) {
+          stroke(outline, curve(floorStations.map(([x, y, width]) => [x, y, side * width])).getPoints(80).map(point => point.toArray()));
+          stroke(outline, curve(floorStations.map(([x, y, width]) => [x, y + .047, side * (width - .058)])).getPoints(80).map(point => point.toArray()));
+        }
+        for (const z of [-.69, -.46, -.23, 0, .23, .46, .69]) {
+          panel([[1.2, .12, z * 1.06], [2.14, .18, z], [2.96, .26, z * .96],
+            [2.96, .46, z * .96], [2.14, .28, z]]);
+        }
+        stroke(outline, [[2.93, .46, -.77], [2.93, .46, .77]]);
+
+        function wingElement(lead, height, span, chord, sweep, rise) {
+          const stations = 28;
+          const sections = Array.from({ length: stations + 1 }, (_, index) => {
+            const t = index / stations * 2 - 1;
+            const x = lead + sweep * t * t;
+            const y = height + rise * t * t;
+            const z = span * t;
+            return [[x, y, z], [x + chord * .33, y + .075, z], [x + chord, y + .095, z],
+              [x + chord * .38, y - .037, z]];
+          });
+          for (let i = 1; i < sections.length; i++) {
+            for (let j = 0; j < 4; j++) {
+              const k = (j + 1) % 4;
+              quad(aeroFaces, sections[i - 1][j], sections[i - 1][k], sections[i][k], sections[i][j]);
+              outline.push(...sections[i - 1][j], ...sections[i][j]);
+            }
+            if (i % 4 === 0 || i === stations) stroke(outline, sections[i], true);
+          }
+          stroke(outline, sections[0], true);
+        }
+
+        wingElement(-3.80, .16, 1.45, .70, .25, .04);
+        wingElement(-3.27, .28, 1.39, .54, .27, .07);
+        wingElement(-2.91, .41, 1.31, .38, .23, .06);
+        wingElement(2.11, 1.17, 1.10, .87, .07, .034);
+        wingElement(2.64, 1.42, 1.10, .52, .08, .044);
+        for (const side of [-1, 1]) {
+          panel([[-3.60, .15, side * 1.45], [-3.32, .55, side * 1.44],
+            [-2.77, .62, side * 1.38], [-2.48, .40, side * 1.40], [-2.77, .18, side * 1.47]]);
+          stroke(outline, [[-3.40, .27, side * 1.46], [-3.10, .39, side * 1.48], [-2.77, .47, side * 1.43]]);
+          panel([[2.14, .78, side * 1.09], [2.11, 1.26, side * 1.10], [2.65, 1.53, side * 1.10],
+            [3.27, 1.52, side * 1.10], [3.14, .96, side * 1.12], [2.83, .79, side * 1.12]]);
+          for (const y of [1.02, 1.12, 1.22]) stroke(outline, [[2.52, y, side * 1.12], [2.89, y + .055, side * 1.13]]);
+          panel([[1.93, .56, side * .27], [2.15, 1.16, side * .27], [2.39, 1.19, side * .27], [2.22, .60, side * .27]]);
+        }
+        stroke(outline, [[2.55, 1.23, 0], [2.79, 1.44, 0], [3.10, 1.49, 0]]);
+
+        const wheelSpecs = [
+          { axle: -2.22, radius: .515, width: .42, track: 1.21 },
+          { axle: 1.97, radius: .55, width: .53, track: 1.23 }
+        ];
+        for (const spec of wheelSpecs) {
+          const { axle, radius, width, track } = spec;
+          const half = width / 2;
+          const rimRadius = radius * .67;
+          const tireProfile = [
+            [rimRadius, -half], [radius * .86, -half], [radius * .97, -half * .83],
+            [radius, -half * .54], [radius, half * .54], [radius * .97, half * .83],
+            [radius * .86, half], [rimRadius, half]
+          ].map(([r, z]) => new THREE.Vector2(r, z));
+          const tread = new THREE.LatheGeometry(tireProfile, 96).rotateX(Math.PI / 2);
+          const brakeDisc = new THREE.CylinderGeometry(rimRadius * .74, rimRadius * .74, width * .52, 64).rotateX(Math.PI / 2);
+          const tireLines = [];
+          const wheelLines = [];
+          const ringPoint = (r, angle, z) => [Math.cos(angle) * r, Math.sin(angle) * r, z];
+          const circle = (lines, r, z) => stroke(lines, Array.from({ length: 96 }, (_, i) => ringPoint(r, i * Math.PI * 2 / 96, z)), true);
+          for (const side of [-1, 1]) {
+            circle(tireLines, radius * .86, side * (half + .002));
+            circle(tireLines, radius * .97, side * half * .84);
+            circle(tireLines, radius, side * half * .54);
+            const z = side * (half + .012);
+            circle(wheelLines, rimRadius, z);
+            circle(wheelLines, rimRadius * .87, z);
+            circle(wheelLines, rimRadius * .29, z);
+            circle(wheelLines, rimRadius * .13, z);
+            for (let spoke = 0; spoke < 10; spoke++) {
+              const angle = spoke * Math.PI / 5;
+              const stem = ringPoint(rimRadius * .55, angle + .075, z);
+              stroke(wheelLines, [ringPoint(rimRadius * .27, angle, z), stem,
+                ringPoint(rimRadius * .87, angle - .08, z)]);
+              wheelLines.push(...stem, ...ringPoint(rimRadius * .87, angle + .16, z));
+            }
+          }
+          const tireEdges = lineGeometry(tireLines);
+          const spokes = lineGeometry(wheelLines);
+          for (const side of [-1, 1]) {
+            const wheel = new THREE.Group();
+            wheel.position.set(axle, radius, side * track);
+            wheel.add(new THREE.Mesh(tread, tireMaterial), new THREE.Mesh(brakeDisc, tireMaterial),
+              new THREE.LineSegments(tireEdges, tireLineMaterial));
+            const rim = new THREE.LineSegments(spokes, rimMaterial);
+            wheel.add(rim);
+            detail.add(wheel);
+            wheels.push({ rim, radius });
+
+            const pickup = [axle, radius, side * (track - half)];
+            stroke(outline, [[axle - .49, .25, side * .32], pickup, [axle + .43, .30, side * .37]]);
+            stroke(outline, [[axle - .36, .65, side * .39], pickup, [axle + .36, .69, side * .38]]);
+            stroke(outline, [pickup, [axle + .19, .77, side * .47]]);
+          }
+        }
+
+        for (const [faces, material] of [[bodyFaces, bodyMaterial], [aeroFaces, aeroMaterial]]) {
+          detail.add(new THREE.Mesh(lineGeometry(faces), material));
+        }
+
+        return { outline, detail, wheels, finishes, bodyMaterial, aeroMaterial, tireLineMaterial, rimMaterial };
       }
 
       function makeTruss() {
@@ -1394,8 +1594,9 @@
         return vertices;
       }
 
-      const outlines = { cfd: makeWing(), structures: makeTruss(), propulsion: makeRotor() };
-      const modelNames = { cfd: 'Airfoil Wing', structures: 'Structural Truss', propulsion: 'Propulsion Rotor' };
+      const chassis = makeChassis();
+      const outlines = { cfd: chassis.outline, structures: makeTruss(), propulsion: makeRotor() };
+      const modelNames = { cfd: 'Aero Chassis // Ground-Effect Vortex', structures: 'Structural Truss', propulsion: 'Propulsion Rotor' };
       const length = Math.max(...Object.values(outlines).map(outline => outline.length));
       const targets = Object.fromEntries(Object.entries(outlines).map(([category, outline]) => {
         const values = new Float32Array(length);
@@ -1416,40 +1617,141 @@
       wireGeometry.setDrawRange(0, outlines[category].length / 3);
       const wireframe = new THREE.LineSegments(wireGeometry, wireMaterial);
       wireframe.frustumCulled = false;
-      model.add(wireframe);
+      model.add(chassis.detail, wireframe);
+      wireframe.renderOrder = 2;
 
-      function flowPoint(x, lane, depth) {
-        const distance = (x + .5) / 1.55;
-        const lift = Math.exp(-(distance * distance)) * (lane < 0 ? -.39 : .39);
-        const wake = Math.sin(x * 2 + depth * 1.3) * Math.max(0, x) * .035;
-        return [x, lane + lift + wake, depth + wake * 2];
+
+      function vortex(side, x, y, z, offset, initialRadius, growth) {
+        return Array.from({ length: 19 }, (_, index) => {
+          const t = index / 18;
+          const phase = t * Math.PI * 3.4 + offset;
+          const radius = initialRadius + t * growth;
+          return [x + t * (6.7 - x), y - t * .29 + Math.sin(phase) * radius,
+            side * (z + t * .28 + Math.cos(phase) * radius)];
+        });
       }
 
-      const curve = points => new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
-      const flowVertices = [];
-      for (let lane = 0; lane < 18; lane++) {
-        const depth = (lane % 9 - 4) * .52;
-        const height = lane < 9 ? -.47 : .53;
-        const anchors = Array.from({ length: 25 }, (_, index) => flowPoint((index - 12) * (4.76 / 12), height, depth));
-        const samples = curve(anchors).getPoints(120);
-        for (let point = 1; point < samples.length; point++) {
-          const start = samples[point - 1];
-          const end = samples[point];
-          flowVertices.push(start.x, start.y, start.z, end.x, end.y, end.z);
+      const streamlines = [];
+      for (const side of [-1, 1]) {
+        for (let lane = 0; lane < 3; lane++) {
+          const phase = lane * Math.PI * 2 / 3;
+          streamlines.push(curve([
+            [-6.15, .20 + lane * .067, side * (1.07 + lane * .15)],
+            [-4.70, .21 + lane * .063, side * (1.19 + lane * .11)],
+            [-3.72, .24 + lane * .064, side * (1.33 + lane * .074)],
+            [-2.90, .30 + Math.sin(phase) * .06, side * (1.54 + Math.cos(phase) * .064)],
+            [-1.87, .35 + Math.sin(phase + .78) * .075, side * (1.64 + Math.cos(phase + .78) * .085)],
+            [-.83, .29 + Math.sin(phase + 1.7) * .08, side * (1.60 + Math.cos(phase + 1.7) * .10)],
+            [.44, .30 + Math.sin(phase + 2.3) * .09, side * (1.54 + Math.cos(phase + 2.3) * .11)],
+            ...vortex(side, 1.45, .34, 1.56, phase + 2.9, .12, .28)
+          ]));
+        }
+
+        for (let lane = 0; lane < 2; lane++) {
+          const phase = lane * Math.PI;
+          streamlines.push(curve([
+            [-6.15, .87 + lane * .16, side * (.78 + lane * .18)],
+            [-4.10, .86 + lane * .17, side * (.79 + lane * .19)],
+            [-2.20, .91 + lane * .18, side * (.85 + lane * .14)],
+            [-.78, 1.11 + lane * .20, side * (.66 + lane * .19)],
+            [.44, 1.20 + lane * .18, side * (.73 + lane * .16)],
+            [2.17, 1.42 + lane * .11, side * (1.00 + lane * .12)],
+            ...vortex(side, 2.94, 1.51, 1.12, phase, .064, .34)
+          ]));
+        }
+
+        for (let lane = 0; lane < 3; lane++) {
+          const z = side * (.19 + lane * .24);
+          streamlines.push(curve([
+            [-6.15, .24 + lane * .034, z * 1.4], [-4.24, .18 + lane * .04, z * 1.29],
+            [-3.19, .095, z * 1.25], [-1.90, .083, z * 1.15], [-.72, .057, z],
+            [.64, .061, z * .83], [1.43, .106, z * .86], [2.14, .234, z * .93],
+            [2.95, .42, z * 1.04], [4.07, .55, z * 1.34], [6.70, .58 + lane * .057, z * 1.75]
+          ]));
+        }
+
+        for (let lane = 0; lane < 3; lane++) {
+          const z = side * (.16 + lane * .28);
+          streamlines.push(curve([
+            [-6.15, .49 + lane * .10, z], [-4.40, .50 + lane * .12, z],
+            [-3.28, .56 + lane * .12, z * .95], [-2.08, .69 + lane * .12, z],
+            [-1.23, .89 + lane * .10, z * 1.06], [-.37, 1.38 - lane * .16, z * 1.23],
+            [.53, 1.39 - lane * .17, z * 1.46], [1.41, 1.29 - lane * .11, z * 1.52],
+            [2.52, 1.56 + lane * .065, z * 1.55], [3.29, 1.55 + lane * .08, z * 1.68],
+            [4.66, 1.36 + lane * .092, z * 1.82], [6.70, 1.20 + lane * .08, z * 2]
+          ]));
         }
       }
-      const flowGeometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(flowVertices, 3));
-      flow.add(new THREE.LineSegments(flowGeometry, flowMaterial));
 
-      const particleCount = 126;
-      const particles = new THREE.BufferAttribute(new Float32Array(particleCount * 3), 3).setUsage(THREE.DynamicDrawUsage);
-      const particleGeometry = new THREE.BufferGeometry().setAttribute('position', particles);
-      const particleCloud = new THREE.Points(particleGeometry, dotMaterial);
-      particleCloud.frustumCulled = false;
-      flow.add(particleCloud);
+      const streamEdges = [];
+      const ribbonFaces = [];
+      for (const path of streamlines) {
+        path.arcLengthDivisions = 240;
+        const points = path.getPoints(120).map(point => point.toArray());
+        stroke(streamEdges, points);
+        for (let i = 1; i < points.length; i++) {
+          const a = points[i - 1];
+          const b = points[i];
+          const width = .030;
+          quad(ribbonFaces, a, b, [b[0], b[1] + width, b[2] + width * .35],
+            [a[0], a[1] + width, a[2] + width * .35]);
+        }
+      }
+      const ribbonMaterial = new THREE.MeshBasicMaterial({
+        transparent: true, opacity: .071, side: THREE.DoubleSide, depthWrite: false
+      });
+      flow.add(new THREE.Mesh(lineGeometry(ribbonFaces), ribbonMaterial));
+      flow.add(new THREE.LineSegments(lineGeometry(streamEdges), flowMaterial));
 
-      const flightPath = curve([[0, .65, 6.7], [3, 1.5, 4.65], [1.8, .55, 2.3], [.15, .17, -.14], [-1.45, -.3, -2.7], [-4.1, 1.1, -4.4], [-1, 1.6, -7.1]]);
-      const targetPath = curve([[0, 0, 0], [0, 0, 0], [-.24, -.08, -.58], [-.58, .08, -2], [-1.87, .16, -3.81], [0, .3, 0], [0, 0, 0]]);
+      const pulsesPerPath = 3;
+      const pulseCount = streamlines.length * pulsesPerPath;
+      const pulsePositions = new THREE.BufferAttribute(new Float32Array(pulseCount * 3), 3).setUsage(THREE.DynamicDrawUsage);
+      const pulseSizes = Float32Array.from({ length: pulseCount }, (_, index) => .65 + (index % 5) * .13);
+      const pulseGeometry = new THREE.BufferGeometry()
+        .setAttribute('position', pulsePositions)
+        .setAttribute('pulseSize', new THREE.BufferAttribute(pulseSizes, 1));
+      const pulseMaterial = new THREE.ShaderMaterial({
+        uniforms: {
+          ink: { value: new THREE.Color() },
+          core: { value: new THREE.Color() },
+          ratio: { value: 1 },
+          strength: { value: .8 }
+        },
+        transparent: true,
+        depthWrite: false,
+        vertexShader: [
+          'attribute float pulseSize;',
+          'uniform float ratio;',
+          'void main() {',
+          '  vec4 view = modelViewMatrix * vec4(position, 1.0);',
+          '  gl_PointSize = 15.0 * ratio * pulseSize * clamp(7.0 / max(1.0, -view.z), 0.55, 1.45);',
+          '  gl_Position = projectionMatrix * view;',
+          '}'
+        ].join('\n'),
+        fragmentShader: [
+          'uniform vec3 ink;',
+          'uniform vec3 core;',
+          'uniform float strength;',
+          'void main() {',
+          '  float r = length(gl_PointCoord - 0.5) * 2.0;',
+          '  float halo = 1.0 - smoothstep(0.11, 1.0, r);',
+          '  float center = 1.0 - smoothstep(0.06, 0.39, r);',
+          '  gl_FragColor = vec4(mix(ink, core, center), max(center, halo * 0.62) * strength);',
+          '  #include <colorspace_fragment>',
+          '}'
+        ].join('\n')
+      });
+      const pulseField = new THREE.Points(pulseGeometry, pulseMaterial);
+      pulseField.frustumCulled = false;
+      pulseField.renderOrder = 3;
+      flow.add(pulseField);
+      const streamLengths = streamlines.map(path => path.getLength());
+      const pulsePoint = new THREE.Vector3();
+
+      const flightPath = curve([[-6.78, 3.05, 5.22], [-6.55, 3.85, 6.18], [-4.32, 5.84, 6.39],
+        [-.38, 7.9, 5.22], [3.64, 6.64, 4.7], [5.85, 3.25, 5.18], [7.48, 1.38, 4.48]]);
+      const targetPath = curve([[-.14, .44, 0], [-.03, .41, 0], [.08, .32, 0], [.25, .18, 0],
+        [.62, .25, 0], [.86, .35, 0], [1.25, .29, 0]]);
       const gaze = new THREE.Vector3();
       const flight = { progress: scrollProgress };
       let flightTween;
@@ -1462,14 +1764,22 @@
       const nightColor = new THREE.Color(0x8df1ff);
       const dayColor = new THREE.Color(0xdbe7eb);
       const dayAmbient = new THREE.Color(0x386379);
-      const nightDot = new THREE.Color(0xd4faff);
+      const nightPulse = new THREE.Color(0x12aaff);
+      const dayPulse = new THREE.Color(0x58778f);
+      const dayFlow = new THREE.Color(0x516d88);
+      const pulseCore = new THREE.Color(0xedfdff);
+      const blueprintBody = new THREE.Color(0x257697);
+      const renderBody = new THREE.Color(0x566d83);
+      const blueprintAero = new THREE.Color(0x1c86a2);
+      const renderAero = new THREE.Color(0x7794a9);
       let blend = themeRoot.dataset.theme === 'light' ? 1 : 0;
+      let shellOpacity = category === 'cfd' ? 1 : 0;
 
-      const orbit = { pitch: .56, yaw: -.55 };
+      const orbit = { pitch: .22, yaw: -.55 };
       const spin = { pitch: 0, yaw: 0 };
       let drag;
-      model.position.set(.12, .32, 0);
-      model.rotation.set(orbit.pitch, orbit.yaw, -.18);
+      model.position.y = -.20;
+      model.rotation.set(orbit.pitch, orbit.yaw, 0);
 
       function setSceneCategory(next) {
         if (next === category) return;
@@ -1504,8 +1814,14 @@
         previousTime = time;
         blend = moving ? damp(blend, targetBlend, 5, delta) : targetBlend;
         wireMaterial.color.copy(nightColor).lerp(dayColor, blend).lerp(dayAmbient, blend * ambient);
-        flowMaterial.color.copy(wireMaterial.color);
-        dotMaterial.color.copy(nightDot).lerp(wireMaterial.color, blend);
+        chassis.bodyMaterial.color.copy(blueprintBody).lerp(renderBody, blend);
+        chassis.aeroMaterial.color.copy(blueprintAero).lerp(renderAero, blend);
+        chassis.tireLineMaterial.color.copy(chassis.bodyMaterial.color).lerp(wireMaterial.color, .28);
+        chassis.rimMaterial.color.copy(wireMaterial.color);
+        flowMaterial.color.copy(nightColor).lerp(dayFlow, blend).lerp(dayAmbient, blend * ambient);
+        ribbonMaterial.color.copy(flowMaterial.color);
+        pulseMaterial.uniforms.ink.value.copy(nightPulse).lerp(dayPulse, blend);
+        pulseMaterial.uniforms.core.value.copy(pulseCore).lerp(renderAero, blend * .4);
 
         if (!flightTween && moving) flight.progress = damp(flight.progress, scrollProgress, 4, delta);
         const progress = moving ? clamp(flight.progress, 0, 1) : 0;
@@ -1516,9 +1832,6 @@
           gaze.y -= aim.y * .14 * (1 - ambient);
         }
         camera.lookAt(gaze);
-        const pitch = Math.atan2(gaze.y - camera.position.y, Math.hypot(gaze.x - camera.position.x, gaze.z - camera.position.z));
-        paintFlightTelemetry(moving ? progress : scrollProgress, pitch * 180 / Math.PI + aim.y * 4);
-
         if (moving && !drag) {
           orbit.pitch = clamp(orbit.pitch + spin.pitch * delta, -1.22, 1.22);
           orbit.yaw += spin.yaw * delta;
@@ -1529,6 +1842,11 @@
         const nextYaw = orbit.yaw + (moving ? aim.x * .14 : 0);
         model.rotation.x = moving ? damp(model.rotation.x, nextPitch, 11, delta) : nextPitch;
         model.rotation.y = moving ? damp(model.rotation.y, nextYaw, 11, delta) : nextYaw;
+        const bearing = Math.atan2(camera.position.x - gaze.x, camera.position.z - gaze.z);
+        const yaw = Math.atan2(Math.sin(bearing - model.rotation.y), Math.cos(bearing - model.rotation.y));
+        const pitch = Math.atan2(camera.position.y - gaze.y, Math.hypot(gaze.x - camera.position.x, gaze.z - camera.position.z));
+        paintFlightTelemetry(moving ? progress : scrollProgress, THREE.MathUtils.radToDeg(yaw),
+          THREE.MathUtils.radToDeg(pitch + model.rotation.x));
 
         if (morphStart) {
           const amount = moving ? clamp((time - morphStart) / 880, 0, 1) : 1;
@@ -1541,20 +1859,29 @@
           }
         }
 
-        if (moving) flowTravel += delta * (.075 + progress * .28);
-        flow.rotation.y = moving ? progress * .7 : 0;
-        flow.rotation.z = moving ? -.08 - progress * .25 : -.08;
-        for (let particle = 0; particle < particleCount; particle++) {
-          const offset = particle * .61803 % 1;
-          const x = ((offset + flowTravel * (1 + (particle % 5) * .09)) % 1) * 9.5 - 4.75;
-          const lane = (particle % 13 - 6) * .12;
-          const depth = ((particle * 17 % 23) - 11) * .19;
-          particles.setXYZ(particle, ...flowPoint(x, lane, depth));
+        const shellTarget = category === 'cfd' && (!moving || !morphStart || time - morphStart > 490) ? 1 : 0;
+        shellOpacity = moving ? damp(shellOpacity, shellTarget, 10, delta) : shellTarget;
+        chassis.detail.visible = shellOpacity > .01;
+        for (const { material, opacity } of chassis.finishes) material.opacity = opacity * shellOpacity;
+        flowMaterial.opacity = .10 + shellOpacity * .19;
+        ribbonMaterial.opacity = .018 + shellOpacity * .052;
+        pulseMaterial.uniforms.strength.value = .24 + shellOpacity * .66;
+
+        if (moving) flowTravel += delta * simulatedSpeed(progress) * .135;
+        for (const { rim, radius } of chassis.wheels) rim.rotation.z = (flowTravel / radius) % (2 * Math.PI);
+        for (let lane = 0; lane < streamlines.length; lane++) {
+          const distance = flowTravel / streamLengths[lane];
+          for (let pulse = 0; pulse < pulsesPerPath; pulse++) {
+            const offset = lane * .61803 + pulse / pulsesPerPath;
+            streamlines[lane].getPointAt((distance + offset) % 1, pulsePoint);
+            pulsePositions.setXYZ(lane * pulsesPerPath + pulse, pulsePoint.x, pulsePoint.y, pulsePoint.z);
+          }
         }
-        particles.needsUpdate = true;
+        pulsePositions.needsUpdate = true;
         renderer.render(scene, camera);
 
-        const settling = Math.abs(spin.pitch) + Math.abs(spin.yaw) > .02 || Math.abs(blend - targetBlend) > .01;
+        const settling = Math.abs(spin.pitch) + Math.abs(spin.yaw) > .02 ||
+          Math.abs(blend - targetBlend) > .01 || Math.abs(shellOpacity - shellTarget) > .01;
         const fallbackFlight = !flightTween && Math.abs(progress - scrollProgress) > .002;
         if (moving && (heroVisible || drag || morphStart || settling || fallbackFlight)) wakeAirflow();
       }
@@ -1627,11 +1954,12 @@
         const height = airflowCanvas.clientHeight;
         if (!width || !height) return;
         camera.aspect = width / height;
-        camera.fov = camera.aspect < .8 ? 56 : 42;
+        camera.fov = camera.aspect < .8 ? 58 : 40;
         camera.updateProjectionMatrix();
-        model.scale.setScalar(Math.min(1.18, .88 + camera.aspect * .16));
+        model.scale.setScalar(Math.min(.98, .17 + camera.aspect * .68));
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.setSize(width, height, false);
+        pulseMaterial.uniforms.ratio.value = renderer.getPixelRatio();
         fitFlightWindow();
       }
 
